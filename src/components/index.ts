@@ -6,3 +6,4 @@ export { HeadingLink } from '@/components/HeadingLink'
 export { RouteGuard } from '@/components/RouteGuard'
 export { Marquee } from './Marquee';
 export { default as GithubHeatmap } from './GithubHeatmap';
+export { GithubGraph, type GithubContribution } from './GithubGraph';

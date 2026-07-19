@@ -33,7 +33,8 @@ import {
 	FaDiscord,
 	FaGithub,
 	FaLinkedin,
-	FaXTwitter
+	FaXTwitter,
+	FaMedium
 } from "react-icons/fa6";
 
 import React from 'react';
@@ -78,5 +79,6 @@ export const iconLibrary: Record<string, IconType> = {
 	linkedin: FaLinkedin,
 	x: FaXTwitter,
 	clipboard: HiClipboard,
-	leetcode: LeetCodeIcon
+	leetcode: LeetCodeIcon,
+	medium: FaMedium
 };

@@ -6,7 +6,7 @@ const person = {
     get name() {
         return `${this.firstName} ${this.lastName}`;
     },
-    role: 'AI Product Engineer @AvestaLabs.ai | Building Ingestiq.ai',
+    role: 'AI Engineer @AvestaLabs.ai | Building IngestIQ.ai',
     avatar: '/images/avatar.jpg',
     location: 'Ahmedabad, Gujarat, India',
     languages: ['English', 'Hindi', 'Gujarati']
@@ -36,6 +36,11 @@ const social = [
         link: 'http://leetcode.com/dharmikgohil',
     },
     {
+        name: 'Medium',
+        icon: 'medium',
+        link: 'https://medium.com/@dharmikgohil',
+    },
+    {
         name: 'Email',
         icon: 'email',
         link: 'mailto:dharmikgohil.dev@gmail.com',
@@ -49,10 +54,10 @@ const social = [
 
 const home = {
     label: 'Home',
-    title: `${person.name} | AI Product Engineer`,
-    description: `Dharmik Gohil, AI Product Engineering @AvestaLabs.ai. Building Ingestiq.ai, an Agentic RAG Platform. Software Engineer with a product mindset who loves solving problems.`,
-    headline: <>AI Product Engineer </>,
-    subline: <>I'm Dharmik, building <InlineCode>Ingestiq.ai</InlineCode>, an Agentic RAG Platform. Software Engineer with a product mindset specializing in Backend Development, AI Infrastructure, and Serverless Architecture. Passionate about building scalable, intelligent systems that bridge data engineering and applied AI.</>
+    title: `${person.name} | AI Engineer`,
+    description: `Dharmik Gohil, AI Engineer @AvestaLabs.ai. Building IngestIQ.ai, a production RAG platform with MCP-based multi-agent workflows. Specializing in GenAI applications, LLMOps, multi-agent systems, and RAG.`,
+    headline: <>AI Engineer</>,
+    subline: <>I'm Dharmik, building <InlineCode>IngestIQ.ai</InlineCode>, a production RAG platform with MCP-based multi-agent workflows. AI Engineer specializing in GenAI applications, LLMOps, multi-agent systems, and RAG. Passionate about building and evaluating intelligent systems that bridge data engineering and applied AI.</>
 }
 
 const about = {
@@ -71,9 +76,9 @@ const about = {
         link: 'https://cal.com/dharmikgohil'
     },
     intro: {
-        display: false,
+        display: true,
         title: 'Introduction',
-        description: <></>
+        description: <>AI Engineer with hands-on experience building production-grade GenAI applications including RAG systems, multi-agent workflows, Text2SQL pipelines, and LLM fine-tuning. My work spans the full LLMOps lifecycle: model serving, evaluation, monitoring, and deployment on AWS and cloud platforms. I bring a background in data science and machine learning with practical use of PyTorch, HuggingFace, LangChain, and DSPy for building and evaluating AI systems. Currently building IngestIQ.ai, a production RAG platform using MCP-based agent workflows for intelligent document ingestion and semantic retrieval.</>
     },
     work: {
         display: true,
@@ -83,16 +88,20 @@ const about = {
                 company: 'AvestaLabs.ai',
                 companyUrl: 'https://avestalabs.ai',
                 timeframe: 'Jul 2025 – Present',
-                role: 'Software Engineer, Product & AI Engineering',
+                role: 'AI Engineer, Product & AI Infrastructure',
                 location: 'Ahmedabad, Gujarat',
                 type: 'Full Time',
                 achievements: [
-                    <>Architecting IngestIQ.ai, a production-grade RAG platform for ingesting, chunking, embedding, and semantic retrieval.</>,
-                    <>Built event-driven ingestion pipelines and vector database indexing workflows.</>,
-                    <>Integrated Model Context Protocol (MCP) for structured agent context.</>,
-                    <>Implemented query embeddings and LLM-based semantic chunking to improve retrieval accuracy and contextual relevance across the RAG pipeline.</>
+                    <>Architected IngestIQ.ai, a production-grade RAG platform with a practical multi-agent system that automates document ingestion, embedding, and semantic retrieval using LLMs and LangChain.</>,
+                    <>Implemented Model Context Protocol (MCP) to structure agent context, letting LLMs reliably access tools and retrieved data across multi-step pipelines.</>,
+                    <>Built a closed-loop agentic pipeline that turns a plain-language idea into requirements, an AI agent, and evaluation, then analyzes failures and self-improves, eliminating 40+ manual test cycles before launch.</>,
+                    <>Created a Text2SQL module that lets users query structured data through natural language with automatic SQL generation and validation.</>,
+                    <>Engineered a synthetic conversation generator using HuggingFace models and DSPy to simulate diverse interactions and stress-test agents against edge cases and failure scenarios before production.</>,
+                    <>Implemented an LLM-as-a-Judge evaluation module that scores agent performance, surfaces failure patterns, and produces refinement insights, with experiments tracked in MLflow.</>,
+                    <>Built a self-refinement loop that autonomously updates agent instructions from evaluation analysis and re-evaluates, measurably improving reliability each iteration.</>,
+                    <>Set up LLMOps practices including model deployment pipelines, model serving, monitoring, and evaluation workflows on AWS, and advised internal teams on GenAI adoption.</>
                 ],
-                techStack: ['TypeScript', 'RAG', 'MCP', 'AWS', 'PostgreSQL', 'Vector DBs', 'Docker', 'Clean Architecture'],
+                techStack: ['AWS', 'Docker', 'Python', 'TypeScript', 'PostgreSQL', 'Vector DBs', 'LangChain', 'HuggingFace', 'DSPy', 'MLflow', 'MCP', 'Event-Driven Systems'],
                 images: []
             },
             {
@@ -103,12 +112,13 @@ const about = {
                 location: 'Ahmedabad, Gujarat',
                 type: 'Full Time',
                 achievements: [
-                    <>Built serverless backend pipelines to process and migrate CSV and structured data to MySQL using AWS Lambda and Step Functions.</>,
-                    <>Designed database schemas and implemented layered architecture with unit, integration, and E2E tests, ensuring reliable processing of thousands of records daily.</>,
-                    <>Developed ETL workflows integrating MySQL and Elasticsearch for ingestion, transformation, and search indexing.</>,
-                    <>Ensured production readiness, scalability, and observability through proper error handling, retry logic, logging, and TDD.</>
+                    <>Built serverless ETL pipelines using AWS Lambda and Step Functions to process thousands of records daily with fault-tolerant retry logic.</>,
+                    <>Developed data processing workflows with pandas and Python to transform and validate large datasets before indexing.</>,
+                    <>Designed database schemas and implemented layered architecture with TDD for production code quality and security.</>,
+                    <>Developed Elasticsearch indexing workflows for enterprise-grade search infrastructure.</>,
+                    <>Ran internal demos and presented pipeline architecture and data flow to both technical and non-technical stakeholders.</>
                 ],
-                techStack: ['TypeScript', 'AWS Lambda', 'Step Functions', 'Elasticsearch', 'MySQL', 'TDD', 'Serverless', 'Clean Architecture'],
+                techStack: ['AWS Lambda', 'Step Functions', 'MySQL', 'Elasticsearch', 'Python', 'TypeScript', 'pandas'],
                 images: []
             },
             {
@@ -119,12 +129,12 @@ const about = {
                 location: 'Ahmedabad, Gujarat',
                 type: 'Internship',
                 achievements: [
-                    <>Developed REST APIs using Node.js and Express.js following OOP and clean code practices.</>,
-                    <>Worked with AWS, Elasticsearch, and MySQL for backend systems.</>,
-                    <>Implemented unit, integration, and E2E tests for production readiness.</>,
-                    <>Practiced Test-Driven Development (TDD).</>
+                    <>Developed enterprise-grade REST APIs using Node.js and Express.js following OOP and TDD practices.</>,
+                    <>Built machine learning feature extraction scripts using scikit-learn and PyTorch for internal tooling and data classification tasks.</>,
+                    <>Worked with AWS services, MySQL, and Elasticsearch, and implemented unit, integration, and E2E tests for production readiness.</>,
+                    <>Adopted agentic coding tools (Cursor, GitHub Copilot, Windsurf) to improve delivery speed while maintaining code quality standards.</>
                 ],
-                techStack: ['Node.js', 'Express.js', 'MySQL', 'AWS', 'Elasticsearch', 'OOP', 'TDD'],
+                techStack: ['Node.js', 'Express.js', 'MySQL', 'AWS', 'Elasticsearch', 'scikit-learn', 'PyTorch', 'OOP', 'TDD'],
                 images: []
             }
         ]
@@ -137,7 +147,7 @@ const about = {
                 name: 'Vishwakarma Government Engineering College',
                 degree: "Bachelor's of Engineering, Computer Engineering",
                 timeframe: 'Jun 2020 - Jul 2024',
-                description: <>CGPA: 8.37/10</>,
+                description: <>CGPA: 8.37/10. Relevant coursework: Machine Learning, Data Science, Distributed Systems, Database Systems, and Algorithms.</>,
             },
             {
                 name: 'Shree Swaminarayan Gurukul, Taravada, Amreli',
@@ -158,28 +168,38 @@ const about = {
         title: 'Technical Skills',
         skills: [
             {
-                title: 'Backend',
-                description: <>Node.js, TypeScript, Express.js</>,
+                title: 'GenAI & LLMOps',
+                description: <>RAG Systems, Multi-Agent Systems, Text2SQL, LLM Fine-tuning, Model Serving & Deployment, Prompt & Context Engineering, LLM-as-a-Judge, Agent Workflows, MCP, Semantic Search</>,
                 images: []
             },
             {
-                title: 'AI Systems',
-                description: <>RAG, Agents, LLM Integration, Vector Databases</>,
+                title: 'ML & Data Science',
+                description: <>PyTorch, pandas, scikit-learn, HuggingFace, LangChain, DSPy, MLflow, Vector Databases</>,
                 images: []
             },
             {
-                title: 'Cloud & Infra',
-                description: <>AWS Lambda, Step Functions, S3, OpenSearch, PostgreSQL, MySQL</>,
+                title: 'Cloud & Infrastructure',
+                description: <>AWS, Azure, GCP, Databricks, Apache Spark, Docker, Linux, Serverless Architecture, Event-Driven Systems, CI/CD</>,
                 images: []
             },
             {
-                title: 'Architecture',
-                description: <>Clean Architecture, Layered Design, TDD, Event-Driven Systems</>,
+                title: 'Programming',
+                description: <>Python, TypeScript, JavaScript, SQL</>,
                 images: []
             },
             {
-                title: 'Core CS',
-                description: <>SDLC, Data Structures & Algorithms, Compilers</>,
+                title: 'Backend & Data',
+                description: <>Node.js, Express.js, REST APIs, PostgreSQL, MySQL, Elasticsearch, Vector Databases</>,
+                images: []
+            },
+            {
+                title: 'Agentic Dev Tools',
+                description: <>Cursor, Claude Code, GitHub Copilot, Windsurf, VS Code</>,
+                images: []
+            },
+            {
+                title: 'Engineering Practices',
+                description: <>Clean Architecture, OOP, TDD, System Design, Code Quality, AI-assisted SDLC</>,
                 images: []
             }
         ]
@@ -190,7 +210,7 @@ const about = {
         items: [
             '2nd Prize Winner at Avesta AI Hackathon - “Kudos Wall”',
             'Solved 300+ LeetCode problems (Max Rating: 1470)',
-            'Recognized as a top performer in Avesta internship'
+            'Active technical writer on Medium, publishing on GenAI, RAG systems, and machine learning'
         ]
     },
     challenges: {
@@ -198,12 +218,12 @@ const about = {
         title: 'Technical Challenges & Solutions',
         cases: [
             {
-                title: 'Scaling RAG Chatbot Pipeline',
-                description: 'Designed event-driven, serverless architecture for high-throughput document ingestion and semantic search.'
+                title: 'Self-Improving Agent Pipeline',
+                description: 'Built a closed-loop agentic system that generates requirements, builds and evaluates an agent, analyzes failures, and self-refines, cutting 40+ manual test cycles before launch.'
             },
             {
-                title: 'Performance Optimization',
-                description: 'Reduced Lambda cold start times and improved query latency in vector search.'
+                title: 'Reliable Agent Evaluation',
+                description: 'Designed synthetic conversation generation with DSPy and an LLM-as-a-Judge module to stress-test agents against edge cases and surface actionable failure patterns.'
             }
         ]
     },
@@ -212,30 +232,30 @@ const about = {
         title: 'Learning & Growth',
         items: [
             'Currently reading: Designing Data-Intensive Applications',
-            'Exploring: Generative AI, RAG, AI Agents, LLMOps, DevOps'
+            'Exploring: LLM fine-tuning, LLMOps, multi-agent systems, and model evaluation'
         ]
     },
     professional: {
         display: true,
         title: 'Professional Development',
         items: [
-            'Architecting production-grade RAG platforms',
-            'Building serverless backend systems',
-            'Writing clean and maintainable code with TDD'
+            'Architecting production-grade RAG and multi-agent platforms',
+            'Building LLMOps pipelines for serving, evaluation, and monitoring',
+            'Advising teams on GenAI adoption and agent architecture'
         ]
     }
 }
 
 const blog = {
     label: 'Blog',
-    title: 'Blog | AI Product Engineering & Backend Insights',
-    description: `Technical articles by ${person.name} on AI infrastructure, RAG pipelines, backend development, and building scalable systems.`
+    title: 'Blog | GenAI, LLMOps & AI Engineering Insights',
+    description: `Technical articles by ${person.name} on GenAI applications, RAG pipelines, LLMOps, multi-agent systems, and building scalable AI systems.`
 }
 
 const work = {
     label: 'Work',
-    title: 'Projects | AI Product Engineering & Backend Portfolio',
-    description: `Explore ${person.name}'s portfolio of AI product engineering and backend projects including Ingestiq.ai, RAG systems, and enterprise solutions.`
+    title: 'Projects | GenAI & AI Engineering Portfolio',
+    description: `Explore ${person.name}'s portfolio of GenAI and AI engineering projects including IngestIQ.ai, Sentient-SDK, RAG systems, and Text2SQL pipelines.`
 }
 
 const helpfulStuff = {

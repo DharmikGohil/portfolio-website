@@ -1,18 +1,12 @@
 "use client";
 
-import React from 'react';
-import { GitHubCalendar } from 'react-github-calendar';
-import { Flex, Heading, Text } from '@/once-ui/components';
+import React, { useState } from 'react';
+import { Flex, Heading, Button } from '@/once-ui/components';
+import { GithubGraph } from './GithubGraph';
 
 interface GithubHeatmapProps {
     username: string;
 }
-
-import { Tooltip as ReactTooltip } from 'react-tooltip';
-import 'react-tooltip/dist/react-tooltip.css';
-
-import { useState } from 'react';
-import { Button } from '@/once-ui/components';
 
 const GithubHeatmap: React.FC<GithubHeatmapProps> = ({ username: initialUsername }) => {
     const [isWorkProfile, setIsWorkProfile] = useState(true);
@@ -69,9 +63,11 @@ const GithubHeatmap: React.FC<GithubHeatmapProps> = ({ username: initialUsername
                     overflowX: 'auto',
                     padding: 'var(--static-space-16)',
                     maxWidth: '100%',
+                    display: 'flex',
+                    justifyContent: 'center',
                     scrollbarWidth: 'none', // Hide scrollbar for cleaner look
                     msOverflowStyle: 'none',
-                    maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
+                    maskImage: 'linear-gradient(to right, transparent, black 5%, black 95%, transparent)'
                 }}
             >
                 <style jsx global>{`
@@ -79,46 +75,20 @@ const GithubHeatmap: React.FC<GithubHeatmapProps> = ({ username: initialUsername
                         display: none;
                     }
                 `}</style>
-                <ReactTooltip
-                    id="github-tooltip"
-                    place="top"
-                    style={{
-                        fontSize: '12px',
-                        padding: '8px 12px',
-                        borderRadius: '8px',
-                        backgroundColor: '#111',
-                        color: '#fff',
-                        border: '1px solid var(--neutral-alpha-medium)',
-                        zIndex: 100
-                    }}
+                <GithubGraph
+                    account={username}
+                    months={12}
+                    variant="github"
+                    animation="wave"
+                    animationSpeed={1.2}
+                    cellSize={12}
+                    cellGap={4}
+                    cellRadius={3}
+                    ambientEffect="twinkle"
+                    ambientIntensity={0.6}
+                    showAccount={false}
+                    showLegend
                 />
-                <div style={{ minWidth: '100%', width: 'fit-content', display: 'flex', justifyContent: 'center' }}>
-                    <GitHubCalendar
-                        username={username}
-                        colorScheme="dark"
-                        fontSize={12}
-                        blockSize={12}
-                        blockMargin={4}
-                        style={{
-                            color: 'var(--neutral-on-background-strong)',
-                        }}
-                        theme={{
-                            dark: [
-                                'var(--neutral-alpha-weak)',
-                                'var(--brand-alpha-medium)',
-                                'var(--brand-solid-weak)',
-                                'var(--brand-solid-medium)',
-                                'var(--brand-solid-strong)'
-                            ]
-                        }}
-                        renderBlock={(block, activity) => (
-                            React.cloneElement(block, {
-                                'data-tooltip-id': 'github-tooltip',
-                                'data-tooltip-content': `${activity.count} contributions on ${activity.date}`,
-                            })
-                        )}
-                    />
-                </div>
             </div>
 
             <Button
