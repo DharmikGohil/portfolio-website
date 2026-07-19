@@ -1,4 +1,4 @@
-import { InlineCode } from "@/once-ui/components";
+import { LinkPreview } from "@/components/LinkPreview";
 
 const person = {
     firstName: 'Dharmik',
@@ -57,7 +57,7 @@ const home = {
     title: `${person.name} | AI Engineer`,
     description: `Dharmik Gohil, AI Engineer @AvestaLabs.ai. Building IngestIQ.ai, a production RAG platform with MCP-based multi-agent workflows. Specializing in GenAI applications, LLMOps, multi-agent systems, and RAG.`,
     headline: <>AI Engineer</>,
-    subline: <>I'm Dharmik, building <InlineCode>IngestIQ.ai</InlineCode>, a production RAG platform with MCP-based multi-agent workflows. AI Engineer specializing in GenAI applications, LLMOps, multi-agent systems, and RAG. Passionate about building and evaluating intelligent systems that bridge data engineering and applied AI.</>
+    subline: <>I'm Dharmik, building <LinkPreview url="https://www.ingestiq.ai">IngestIQ.ai</LinkPreview>, a production RAG platform with MCP-based multi-agent workflows. AI Engineer @<LinkPreview url="https://avestalabs.ai">AvestaLabs.ai</LinkPreview> specializing in GenAI applications, LLMOps, multi-agent systems, and RAG. Passionate about building and evaluating intelligent systems that bridge data engineering and applied AI.</>
 }
 
 const about = {

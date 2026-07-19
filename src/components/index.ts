@@ -7,3 +7,8 @@ export { RouteGuard } from '@/components/RouteGuard'
 export { Marquee } from './Marquee';
 export { default as GithubHeatmap } from './GithubHeatmap';
 export { GithubGraph, type GithubContribution } from './GithubGraph';
+export { CursorImageTrail } from './CursorImageTrail';
+export { CursorWordTrail } from './CursorWordTrail';
+export { SiteCursorTrail } from './SiteCursorTrail';
+export { CustomCursor } from './CustomCursor';
+export { LinkPreview } from './LinkPreview';

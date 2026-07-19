@@ -3,10 +3,10 @@ import "@/once-ui/tokens/index.scss";
 
 import classNames from 'classnames';
 
-import { Footer, Header, RouteGuard } from "@/components";
+import { Footer, Header, RouteGuard, SiteCursorTrail, CustomCursor } from "@/components";
 import { baseURL, effects, style } from '@/app/resources'
 
-import { Inter } from 'next/font/google'
+import localFont from 'next/font/local';
 import { Source_Code_Pro } from 'next/font/google';
 
 import { NextIntlClientProvider } from 'next-intl';
@@ -59,9 +59,12 @@ export async function generateMetadata(
 	}
 };
 
-const primary = Inter({
+// Load Inter from the bundled font file so it never depends on fetching
+// Google Fonts at build time (which, if it fails, drops the whole site to a
+// serif fallback).
+const primary = localFont({
+	src: '../../../public/fonts/Inter.ttf',
 	variable: '--font-primary',
-	subsets: ['latin'],
 	display: 'swap',
 })
 
@@ -99,6 +102,8 @@ export default async function RootLayout({
 }: RootLayoutProps) {
 	unstable_setRequestLocale(locale);
 	const messages = await getMessages();
+	const t = await getTranslations({ locale });
+	const { person } = renderContent(t);
 	return (
 		<NextIntlClientProvider messages={messages}>
 			<Flex
@@ -126,6 +131,8 @@ export default async function RootLayout({
 						gradient={effects.gradient as any}
 						dots={effects.dots as any}
 						lines={effects.lines as any} />
+					<SiteCursorTrail />
+					<CustomCursor name={person.firstName} showLabel={false} />
 					<Flex
 						fillWidth
 						minHeight="16">
