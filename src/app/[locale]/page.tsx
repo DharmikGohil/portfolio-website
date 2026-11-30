@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic';
 import { getPosts } from '@/app/utils/utils';
 import { Section, ProjectList, PostList } from '@/components/site/Blocks';
 import { StackMarquee } from '@/components/site/StackMarquee';
+import { SocialLinks } from '@/components/site/SocialLinks';
 import styles from '@/components/site/Site.module.scss';
 const CodingActivity = dynamic(() => import('@/components/site/CodingActivity'));
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
@@ -88,7 +89,12 @@ export default function Home(
 						<p className={styles.name}>{person.name}</p>
 						<span className={styles.status}>
 							<span className={styles.dot} aria-hidden />
-							AI Engineer at AvestaLabs.ai · {person.location}
+							AI Engineer at
+							<a className={styles.orgLink} href="https://avestalabs.ai" target="_blank" rel="noreferrer">
+								<img src="/images/logos/avestalabs.png" alt="" width={16} height={16} />
+								AvestaLabs.ai
+							</a>
+							· {person.location}
 						</span>
 					</div>
 				</div>
@@ -96,11 +102,7 @@ export default function Home(
 				<p className={styles.prose}>
 					Currently building <a className={styles.link} href="https://www.ingestiq.ai" target="_blank" rel="noreferrer">IngestIQ.ai</a>, a RAG platform that turns messy documents into something agents can retrieve from. How I got here is on the <Link className={styles.link} href={`/${locale}/about`}>about page</Link>.
 				</p>
-				<div className={styles.socials}>
-					{social.filter((s: any) => s.link).map((s: any) => (
-						<a key={s.name} className={styles.link} href={s.link} target="_blank" rel="noreferrer">{s.name}</a>
-					))}
-				</div>
+				<SocialLinks social={social} />
 			</header>
 
 			<Section title="Selected work" action={{ href: `/${locale}/work`, label: 'All projects' }}>

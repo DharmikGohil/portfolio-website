@@ -31,12 +31,22 @@ export function Section({
 type Experience = {
     company: string;
     companyUrl?: string;
+    logo?: string;
     timeframe: string;
     role: string;
     type?: string;
     achievements?: React.ReactNode[];
     techStack?: string[];
 };
+
+/** Square logo tile; falls back to the first letter when there is no logo. */
+export function Tile({ name, logo }: { name: string; logo?: string }) {
+    return (
+        <span className={`${styles.tile} ${logo ? styles.tileLogo : ''}`} aria-hidden>
+            {logo ? <img src={logo} alt="" width={36} height={36} loading="lazy" decoding="async" /> : name.charAt(0)}
+        </span>
+    );
+}
 
 function Chevron() {
     return (
@@ -53,7 +63,7 @@ export function ExperienceList({ items, expandable = false }: { items: Experienc
             {items.map((e, i) => {
                 const head = (
                     <>
-                        <span className={styles.tile} aria-hidden>{e.company.charAt(0)}</span>
+                        <Tile name={e.company} logo={e.logo} />
                         <span className={styles.rowMain}>
                             <span className={styles.rowTitle}>{e.company}</span>
                             <span className={styles.rowSub}>

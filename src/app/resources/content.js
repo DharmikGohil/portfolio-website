@@ -87,6 +87,7 @@ const about = {
             {
                 company: 'AvestaLabs.ai',
                 companyUrl: 'https://avestalabs.ai',
+                logo: '/images/logos/avestalabs.png',
                 timeframe: 'Jul 2025 – Present',
                 role: 'AI Engineer, Product & AI Infrastructure',
                 location: 'Ahmedabad, Gujarat',
@@ -107,6 +108,7 @@ const about = {
             {
                 company: 'AvestaHQ.com',
                 companyUrl: 'https://avestahq.com',
+                logo: '/images/logos/avestahq.png',
                 timeframe: 'Apr 2025 – Jul 2025',
                 role: 'Backend Software Engineer',
                 location: 'Ahmedabad, Gujarat',
@@ -124,6 +126,7 @@ const about = {
             {
                 company: 'AvestaHQ.com',
                 companyUrl: 'https://avestahq.com',
+                logo: '/images/logos/avestahq.png',
                 timeframe: 'Jul 2024 – Apr 2025',
                 role: 'Software Engineer Intern',
                 location: 'Ahmedabad, Gujarat',
@@ -145,6 +148,8 @@ const about = {
         institutions: [
             {
                 name: 'Vishwakarma Government Engineering College',
+                logo: '/images/logos/vgec.png',
+                url: 'https://www.vgecg.ac.in',
                 degree: "Bachelor's of Engineering, Computer Engineering",
                 timeframe: 'Jun 2020 - Jul 2024',
                 description: <>CGPA: 8.37/10. Relevant coursework: Machine Learning, Data Science, Distributed Systems, Database Systems, and Algorithms.</>,

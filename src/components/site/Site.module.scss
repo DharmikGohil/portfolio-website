@@ -96,8 +96,9 @@
 
 .status {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 4px 6px;
     font-size: 13px;
     color: var(--neutral-on-background-weak);
 }
@@ -203,6 +204,57 @@ summary.row:hover .rowTitle {
     font-weight: 500;
     color: var(--neutral-on-background-strong);
     flex-shrink: 0;
+}
+
+.tileLogo {
+    background: #fff;
+    padding: 0;
+    overflow: hidden;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+}
+
+.orgLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--neutral-on-background-strong);
+    text-decoration: none;
+
+    img {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        display: block;
+    }
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+.socialLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        color: var(--neutral-on-background-weak);
+        transition: color 0.15s ease;
+    }
+
+    &:hover svg {
+        color: var(--neutral-on-background-strong);
+    }
 }
 
 .rowMain {

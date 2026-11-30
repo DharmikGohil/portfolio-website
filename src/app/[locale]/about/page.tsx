@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { baseURL, renderContent } from '@/app/resources';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
-import { Section, ExperienceList } from '@/components/site/Blocks';
+import { Section, ExperienceList, Tile } from '@/components/site/Blocks';
+import { SocialLinks } from '@/components/site/SocialLinks';
 import styles from '@/components/site/Site.module.scss';
 
 const PATH = [
@@ -120,9 +121,9 @@ export default function About(
             <Section title="Education">
                 <div className={styles.list}>
                     <div className={styles.row}>
-                        <span className={styles.tile} aria-hidden>V</span>
+                        <Tile name={degree.name} logo={degree.logo} />
                         <span className={styles.rowMain}>
-                            <span className={styles.rowTitle}>{degree.name}</span>
+                            <a className={styles.rowTitle} href={degree.url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>{degree.name}</a>
                             <span className={styles.rowSub}>{degree.degree} · CGPA 8.37/10</span>
                             <span className={`${styles.rowMetaInline} ${styles.mono}`}>{degree.timeframe}</span>
                         </span>
@@ -147,11 +148,7 @@ export default function About(
             </Section>
 
             <Section title="Elsewhere">
-                <div className={styles.socials}>
-                    {social.filter((s: any) => s.link).map((s: any) => (
-                        <a key={s.name} className={styles.link} href={s.link} target="_blank" rel="noreferrer">{s.name}</a>
-                    ))}
-                </div>
+                <SocialLinks social={social} />
             </Section>
         </div>
     );
