@@ -137,14 +137,6 @@ export default function Home(
 				<EducationList items={about.studies.institutions.slice(0, 1) as any} />
 			</Section>
 
-			<Section title="Achievements" id="achievements">
-				<ul className={styles.lines} style={{ fontSize: 15 }}>
-					{(about as any).certifications.items.map((item: string) => (
-						<li key={item}>{item}</li>
-					))}
-				</ul>
-			</Section>
-
 			{routes['/blog'] && (
 				<Section title="Writing" id="writing" action={{ href: `/${locale}/blog`, label: 'All posts' }}>
 					<PostList posts={posts.slice(0, 3)} locale={locale} showSummary={false} />
