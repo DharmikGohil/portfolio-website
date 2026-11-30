@@ -52,11 +52,11 @@
     "Ida", "Yukihiro", "Shafi", "Leslie", "Jean", "Vint", "Lynn", "Bram",
   ];
   const COLORS = [
-    "#F24E1E", "#A259FF", "#1ABCFE", "#0ACF83", "#FF7262", "#FFC700",
-    "#9747FF", "#E8467C", "#14AE5C", "#0D99FF", "#FF8A00", "#00B5CE",
+    "#FFC700", "#F5B000", "#FFD84D", "#E0A800", "#B0B8C4", "#FFB000",
+    "#8E9AAF", "#FFE58A", "#D4A017", "#C7CED9", "#FF9F1C", "#9AA5B8",
   ];
-  const BLUE = "#0D99FF";
-  const RED = "#F24822";
+  const BLUE = "#FFC700";
+  const RED = "#FF8A00";
   const RULER = 20;
   const MIN_AGENTS = 8;
   const MAX_AGENTS = 48;
@@ -101,6 +101,14 @@
   const ltrb = (r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
 
   // ----------------------------------------------------------- cursor shapes
+
+  // Every cursor is a bat: dark body, yellow rim and eyes, wings that flap.
+  const BAT_WING = "M12.2 12 C9.6 8.6 5.4 7.6 0.8 9.6 C2.6 10.8 3.2 12.6 2.8 14.8 C4.8 13.8 6.4 14.3 7 16 C8.6 14.6 10.6 15 12.2 16.8 Z";
+  const BAT_SVG =
+    `<g class="wl"><path d="${BAT_WING}" fill="#0B0B0E" stroke="#FFC700" stroke-width=".7" stroke-linejoin="round"/></g>` +
+    `<g class="wr"><path d="${BAT_WING}" transform="matrix(-1 0 0 1 28 0)" fill="#0B0B0E" stroke="#FFC700" stroke-width=".7" stroke-linejoin="round"/></g>` +
+    `<path d="M12 11.2 L12.5 8 L13.4 10 H14.6 L15.5 8 L16 11.2 C16 15 15.2 17.8 14 19.4 C12.8 17.8 12 15 12 11.2 Z" fill="#0B0B0E" stroke="#FFC700" stroke-width=".7" stroke-linejoin="round"/>` +
+    `<circle cx="13.3" cy="11.6" r=".55" fill="#FFC700"/><circle cx="14.7" cy="11.6" r=".55" fill="#FFC700"/>`;
 
   const ARROW_D =
     "M4.6 3.9 C4.2 3.1 4.9 2.4 5.7 2.8 L20.6 9.4 C21.5 9.8 21.4 11.1 20.4 11.3 L13.9 12.9 C13.4 13 13 13.4 12.9 13.9 L11.3 20.4 C11.1 21.4 9.8 21.5 9.4 20.6 Z";
@@ -1534,7 +1542,7 @@
 .badges,.cursors{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .badge{position:absolute;transform:translate(-50%);padding:1px 4px;border-radius:2px;color:#fff;font:600 11px/16px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cursor{position:absolute;left:0;top:0;will-change:transform}
-.cursor svg{position:absolute;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.28))}
+.cursor svg{position:absolute;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,199,0,.35)) drop-shadow(0 2px 2px rgba(0,0,0,.5))}.cursor .wl,.cursor .wr{transform-box:view-box;animation:flap var(--fs,.26s) ease-in-out var(--fd,0s) infinite}.cursor .wl{transform-origin:12.2px 13px}.cursor .wr{transform-origin:15.8px 13px}@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.45)}}@media (prefers-reduced-motion:reduce){.cursor .wl,.cursor .wr{animation:none}}
 .rulers{position:absolute;inset:0;pointer-events:none}
 .ruler{position:absolute;background:#2c2c2c;pointer-events:none}
 .ruler svg{display:block}
@@ -1947,7 +1955,7 @@
         if (!el) {
           el = document.createElement("div");
           el.className = "cursor";
-          el.innerHTML = '<svg width="28" height="28" viewBox="0 0 28 28"></svg>';
+          el.innerHTML = '<svg width="40" height="40" viewBox="0 0 28 28"></svg>';
           this.cursorsEl.appendChild(el);
           this.cursorEls.set(c.id, el);
           el._shape = "";
@@ -1957,10 +1965,12 @@
         const Y = c.sticky ? c.y : c.y - vp.sy + vp.oy;
         el.style.transform = `translate(${f1(X)}px,${f1(Y)}px)`;
         const svg = el.firstChild;
-        if (el._shape !== c.shape) {
-          svg.innerHTML = cursorSVG(c.shape, c.color);
-          el._shape = c.shape;
-          const [hx, hy] = HOT[c.shape];
+        if (el._shape !== "bat") {
+          svg.innerHTML = BAT_SVG;
+          el._shape = "bat";
+          svg.style.setProperty("--fd", `${(-Math.random() * 0.3).toFixed(3)}s`);
+          svg.style.setProperty("--fs", `${(0.22 + Math.random() * 0.1).toFixed(3)}s`);
+          const [hx, hy] = [20, 18.6];
           el._hx = hx;
           el._hy = hy;
           svg.style.transformOrigin = `${hx}px ${hy}px`;
@@ -3079,13 +3089,15 @@
 
   // ------------------------------------------------------------------ sound
 
-  // A glass piano in E. Every finished piece of the page plays one note of the
-  // E major pentatonic, quantized to a soft 16th-note grid, so a busy swarm comes
-  // out as a generative melody: big sections low, small things high, pitch rising
-  // left to right, panned to where the cursor is. Typing and clicks are quiet
-  // paper ticks underneath. All synthesized; no audio files.
-  const PENTA = [0, 2, 4, 7, 9]; // E F# G# B C#
-  const E2 = 40;
+  // Gotham score: an original, fully synthesized dark cue (no samples, no
+  // borrowed themes). A driving low-string ostinato in a 3-3-2 pulse over
+  // i - VI - iv - V in D minor, timpani on the downbeats, brass swells that
+  // build bar by bar, and every finished piece of the page lands as a low
+  // stab on a tone of the current chord. It resolves to D major at the end.
+  const D2 = 38;
+  const PROG = [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 11, 14]]; // Dm Bb Gm A
+  const ACC = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0];
+  const OST = [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 1, 0];
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
   let soundPref = true;
   const SPK_ICON = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6v4h2.5l3.5 3V3L5 6z" fill="currentColor"/>';
@@ -3094,7 +3106,9 @@
     constructor() {
       this.on = soundPref;
       this.ctx = null;
-      this.bpm = 104;
+      this.bpm = 120;
+      this.timer = null;
+      this.loopT0 = null;
       this.slots = new Map();
       this.lastKey = new Map();
       this.keyTimes = [];
@@ -3221,44 +3235,139 @@
       return g;
     }
 
-    // Glass piano: a few sine partials (one inharmonic, for the glass) with a
-    // soft felt-hammer tick, long exponential ring.
+    // Dark stab: detuned saws through a closing lowpass, with a sub sine
+    // under the low notes for weight. (Kept as "piano" for the call sites.)
     piano(midi, when, vel, pan, ring = 2.4) {
       const now = this.now();
       this.ends = this.ends.filter((e) => e > now);
-      if (this.ends.length >= 28) return;
+      if (this.ends.length >= 24) return;
       const ctx = this.ctx;
       const f = mtof(midi);
-      const v = this.bus(when, pan, 0.85);
-      v.gain.value = 0.3 * vel;
-      const hi = f > 900;
-      const parts = [
-        [1, 1, 1],
-        [2, 0.38, 0.55],
-        [3, 0.12, 0.32],
-        [2.756, 0.16, 0.42],
-        [5.4, 0.05, 0.16],
-      ];
+      const len = Math.min(ring, 2.6);
+      const v = this.bus(when, pan, 0.6);
+      v.gain.setValueAtTime(0, when);
+      v.gain.linearRampToValueAtTime(0.32 * vel, when + 0.008);
+      v.gain.exponentialRampToValueAtTime(0.0005, when + len);
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.Q.value = 2;
+      lp.frequency.setValueAtTime(Math.min(4000, f * 7), when);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(120, f * 1.2), when + len * 0.7);
+      lp.connect(v);
       let last = null;
-      for (const [r, a, d] of parts) {
-        if (f * r > 15000) continue;
+      for (const det of [-9, 9]) {
+        const o = ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = f;
+        o.detune.value = det;
+        o.connect(lp);
+        o.start(when);
+        o.stop(when + len + 0.05);
+        last = o;
+      }
+      if (midi < 62) {
         const o = ctx.createOscillator();
         o.type = "sine";
-        o.frequency.value = f * r * (1 + (Math.random() - 0.5) * 0.002);
+        o.frequency.value = f / 2;
         const g = ctx.createGain();
-        const dec = ring * d * (hi ? 0.65 : 1);
-        g.gain.setValueAtTime(0, when);
-        g.gain.linearRampToValueAtTime(a, when + 0.005);
-        g.gain.exponentialRampToValueAtTime(0.0006, when + dec);
+        g.gain.value = 0.7;
         o.connect(g);
         g.connect(v);
         o.start(when);
-        o.stop(when + dec + 0.05);
-        last = o;
+        o.stop(when + len + 0.05);
       }
-      this.hammer(when, v, f, 0.5);
-      this.ends.push(when + ring * (hi ? 0.65 : 1));
+      this.hammer(when, v, f, 0.3);
+      this.ends.push(when + len);
       if (last) last.onended = () => v.disconnect();
+    }
+
+    // one ostinato note: a short bowed-string chop
+    stab(midi, when, vel) {
+      const ctx = this.ctx;
+      const f = mtof(midi);
+      const g = this.bus(when, 0, 0.22);
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(0.2 * vel, when + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0005, when + 0.12);
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.Q.value = 3;
+      lp.frequency.setValueAtTime(380 + vel * 1500, when);
+      lp.frequency.exponentialRampToValueAtTime(260, when + 0.11);
+      lp.connect(g);
+      for (const det of [-7, 7]) {
+        const o = ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = f;
+        o.detune.value = det;
+        o.connect(lp);
+        o.start(when);
+        o.stop(when + 0.14);
+        o.onended = () => g.disconnect();
+      }
+    }
+
+    // timpani: a pitched sine that drops into place, plus a felt thud
+    timp(midi, when, vel) {
+      const ctx = this.ctx;
+      const f = mtof(midi);
+      const g = this.bus(when, 0, 0.5);
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(0.75 * vel, when + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0005, when + 1.4);
+      for (const [r, a] of [[1, 1], [1.5, 0.35], [1.99, 0.15]]) {
+        const o = ctx.createOscillator();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f * r * 1.25, when);
+        o.frequency.exponentialRampToValueAtTime(f * r, when + 0.07);
+        const og = ctx.createGain();
+        og.gain.value = a;
+        o.connect(og);
+        og.connect(g);
+        o.start(when);
+        o.stop(when + 1.45);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 500;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.5 * vel, when);
+      ng.gain.exponentialRampToValueAtTime(0.0005, when + 0.18);
+      src.connect(lp);
+      lp.connect(ng);
+      ng.connect(g);
+      src.start(when, Math.random());
+      src.stop(when + 0.2);
+    }
+
+    // brass swell: three detuned saws, the filter opening as it grows
+    brass(midi, when, vel, len) {
+      const ctx = this.ctx;
+      const f = mtof(midi);
+      const g = this.bus(when, 0, 0.7);
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(vel, when + len * 0.35);
+      g.gain.setValueAtTime(vel, when + len * 0.7);
+      g.gain.exponentialRampToValueAtTime(0.0005, when + len);
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.Q.value = 1;
+      lp.frequency.setValueAtTime(180, when);
+      lp.frequency.exponentialRampToValueAtTime(Math.min(3200, f * 5), when + len * 0.45);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(150, f * 1.5), when + len);
+      lp.connect(g);
+      for (const det of [-11, 0, 11]) {
+        const o = ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = f;
+        o.detune.value = det;
+        o.connect(lp);
+        o.start(when);
+        o.stop(when + len + 0.05);
+        o.onended = () => g.disconnect();
+      }
     }
 
     hammer(when, dest, f, amt) {
@@ -3340,32 +3449,34 @@
       this.tick(t + rand(0.055, 0.075), pan, rand(2900, 3400), 4, 0.15, 0.008);
     }
 
+    chordAt(when) {
+      if (this.loopT0 == null) return PROG[0];
+      const bar = Math.floor(Math.max(0, when - this.loopT0) / ((60 / this.bpm) * 4));
+      return PROG[bar % 4];
+    }
+
     // a finished element: rect, image, text, line, dup, guide, edit, restyle
     place(kind, x, y, w, h, vw, vh, fs) {
       this.log("place", [kind, x, y, w, h, vw, vh, fs]);
       if (!this.ready()) return;
-      // only boxes, media, duplicates and guides sing; text and lines stay percussive
+      // only boxes, media, duplicates and guides sound; text and lines stay percussive
       if (kind === "text" || kind === "edit" || kind === "line") return;
       const area = (w * h) / Math.max(1, vw * vh);
-      let oct;
-      if (kind === "text") oct = fs >= 40 ? 2 : fs >= 22 ? 3 : 4;
-      else if (kind === "guide") oct = 5;
-      else oct = area > 0.08 ? 1 : area > 0.015 ? 2 : area > 0.002 ? 3 : 4;
-      const deg = Math.floor(clamp(x / Math.max(1, vw), 0, 0.999) * 5);
-      const midi = E2 + oct * 12 + PENTA[deg];
+      const oct = kind === "guide" ? 3 : area > 0.08 ? 1 : area > 0.015 ? 2 : 3;
       const { when, slot } = this.grid(2);
       const seen = this.slots.get(slot) || [];
       if (seen.length >= 1) return;
+      const chord = this.chordAt(when);
+      const deg = Math.floor(clamp(x / Math.max(1, vw), 0, 0.999) * 3);
+      const midi = D2 + oct * 12 + chord[deg];
       seen.push(midi);
       this.slots.set(slot, seen);
       if (this.slots.size > 64) this.slots.delete(this.slots.keys().next().value);
       const off = y < -40 || y > vh + 40 ? 0.45 : 1;
       const pan = this.pan(x, vw);
-      const vel = ({ rect: 0.55, image: 0.5, dup: 0.5, guide: 0.3, restyle: 0.34 }[kind] || 0.4) * 0.42;
-      const ring = oct <= 1 ? 3.6 : oct >= 4 ? 1.6 : 2.4;
-      this.piano(midi, when, vel * off, pan, ring);
-      if (kind === "image") this.piano(midi + (PENTA[(deg + 2) % 5] - PENTA[deg] + 12) % 12, when + 0.04, vel * 0.6 * off, pan, ring);
-      if (kind === "dup") this.piano(E2 + 12 + (deg % 2 ? 7 : 0), when, 0.15 * off, pan * 0.5, 2.8);
+      const vel = ({ rect: 0.55, image: 0.5, dup: 0.5, guide: 0.3, restyle: 0.34 }[kind] || 0.4) * 0.5;
+      this.piano(midi, when, vel * off, pan, oct <= 1 ? 1.8 : 1.1);
+      if (kind === "image") this.piano(D2 + oct * 12 + chord[(deg + 1) % 3], when + 0.05, vel * 0.6 * off, pan, 1.1);
     }
 
     // headings stepping up in size: a little rising run
@@ -3385,31 +3496,41 @@
       this.tick(t + 0.002, pan, 1200, 2, 0.2, 0.03);
     }
 
-    // the page dissolving: an airy swell over a low open fifth
-    intro() {
-      this.log("intro", []);
-      if (!this.ready()) return;
+    // a filtered-noise swell (rumble, cymbal) between two times
+    swell(t, peak, end, lo, hi, vel) {
       const ctx = this.ctx;
-      const t = this.now() + 0.02;
       const src = ctx.createBufferSource();
       src.buffer = this.noiseBuf;
       src.loop = true;
       const bp = ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.Q.value = 0.8;
-      bp.frequency.setValueAtTime(260, t);
-      bp.frequency.exponentialRampToValueAtTime(2400, t + 0.9);
-      bp.frequency.exponentialRampToValueAtTime(900, t + 1.8);
+      bp.Q.value = 0.7;
+      bp.frequency.setValueAtTime(lo, t);
+      bp.frequency.exponentialRampToValueAtTime(hi, peak);
       const g = this.bus(t, 0, 0.6);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.16, t + 0.7);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + 2.2);
+      g.gain.setValueAtTime(0.0005, t);
+      g.gain.exponentialRampToValueAtTime(vel, peak);
+      g.gain.exponentialRampToValueAtTime(0.0005, end);
       src.connect(bp);
       bp.connect(g);
       src.start(t);
-      src.stop(t + 2.3);
+      src.stop(end + 0.05);
       src.onended = () => g.disconnect();
-      for (const [m, d] of [[E2, 0], [E2 + 7, 0.08], [E2 + 12, 0.16]]) this.pad(m, t + 0.3 + d, 0.07, 2.6);
+    }
+
+    // the page goes dark: a low rumble, a timpani hit and a colony of wingbeats
+    intro() {
+      this.log("intro", []);
+      if (!this.ready()) return;
+      const t = this.now() + 0.02;
+      this.swell(t, t + 0.9, t + 2.4, 60, 220, 0.3);
+      this.timp(D2, t + 0.05, 0.9);
+      this.brass(D2, t + 0.1, 0.09, 2.6);
+      this.brass(D2 + 7, t + 0.1, 0.05, 2.6);
+      for (let i = 0; i < 26; i++) {
+        const at = t + 0.25 + Math.random() * 1.4;
+        this.tick(at, rand(-0.8, 0.8), rand(700, 1500), 1.4, rand(0.05, 0.12), rand(0.02, 0.04));
+      }
     }
 
     pad(midi, when, vel, len) {
@@ -3418,7 +3539,7 @@
       g.gain.setValueAtTime(0, when);
       g.gain.linearRampToValueAtTime(vel, when + len * 0.4);
       g.gain.exponentialRampToValueAtTime(0.0005, when + len);
-      for (const det of [-4, 4]) {
+      for (const det of [-6, 6]) {
         const o = ctx.createOscillator();
         o.type = "triangle";
         o.frequency.value = mtof(midi);
@@ -3429,50 +3550,89 @@
       }
     }
 
-    // the swarm fans out: E G# B E arpeggio on the grid
+    // the swarm takes off: the cue starts on the next 16th
     start() {
       this.log("start", []);
       if (!this.ready()) return;
       const { when } = this.grid(4);
-      const step = 60 / this.bpm / 4;
-      [E2 + 24, E2 + 28, E2 + 31, E2 + 36, E2 + 40].forEach((m, i) => this.piano(m, when + i * step, 0.2, -0.5 + i * 0.25, 2));
+      this.startScore(when);
     }
 
-    // the last chord rings: E major add9, strummed
+    startScore(when) {
+      this.stopScore();
+      this.loopT0 = when;
+      this.nextStep = 0;
+      const step = 60 / this.bpm / 4;
+      const pump = () => {
+        if (!this.ctx || this.timer == null) return;
+        const now = this.now();
+        if (!this.ready()) {
+          this.nextStep = Math.max(this.nextStep, Math.ceil((now - this.loopT0) / step));
+          return;
+        }
+        if (this.loopT0 + this.nextStep * step < now) this.nextStep = Math.ceil((now - this.loopT0) / step);
+        for (let at = this.loopT0 + this.nextStep * step; at < now + 0.3; at = this.loopT0 + this.nextStep * step) {
+          this.scoreStep(this.nextStep, at);
+          this.nextStep++;
+        }
+      };
+      this.timer = setInterval(pump, 50);
+      pump();
+    }
+
+    stopScore() {
+      if (this.timer != null) clearInterval(this.timer);
+      this.timer = null;
+    }
+
+    scoreStep(n, t) {
+      const s = n % 16;
+      const bar = Math.floor(n / 16);
+      const ci = bar % 4;
+      const ch = PROG[ci];
+      const build = Math.min(1, 0.45 + bar * 0.07);
+      const barLen = (60 / this.bpm) * 4;
+      this.stab(D2 + 12 + ch[OST[s]], t, (ACC[s] ? 0.55 : 0.2) * build);
+      if (bar >= 2 && ACC[s]) this.stab(D2 + 24 + ch[OST[s]], t, 0.18 * build);
+      if (s === 0 || s === 10) this.timp(D2 + (ch[0] > 6 ? ch[0] - 12 : ch[0]), t, (s === 0 ? 0.8 : 0.5) * build);
+      if (ci === 3 && s >= 12) this.timp(D2 + 7 - 12, t, (0.25 + (s - 12) * 0.12) * build);
+      if (s === 0) {
+        this.brass(D2 + ch[0], t, 0.05 * build, barLen * 0.98);
+        this.brass(D2 + 12 + ch[2], t, 0.035 * build, barLen * 0.98);
+        if (bar >= 4) this.pad(D2 + 36 + ch[bar % 2 ? 1 : 2], t, 0.03 * build, barLen);
+      }
+    }
+
+    // the page is built: a cymbal swell into a big D major chord, heroic at last
     finale() {
       this.log("finale", []);
       if (!this.ready()) return;
-      const { when } = this.grid(2);
-      const chord = [E2, E2 + 7, E2 + 12, E2 + 16, E2 + 19, E2 + 26, E2 + 28, E2 + 31, E2 + 36, E2 + 43];
-      chord.forEach((m, i) => this.piano(m, when + i * 0.035, 0.34 - i * 0.015, -0.6 + (i / chord.length) * 1.2, 5.5));
-      this.pad(E2 + 12, when, 0.05, 5);
+      this.stopScore();
+      const { when } = this.grid(1);
+      const now = this.now();
+      this.swell(now, when + 0.02, when + 2.8, 3000, 9000, 0.16);
+      this.timp(D2, when, 1);
+      this.timp(D2 - 5, when + 0.25, 0.7);
+      this.timp(D2, when + 0.5, 0.9);
+      const chord = [D2, D2 + 7, D2 + 12, D2 + 16, D2 + 19, D2 + 24, D2 + 28];
+      chord.forEach((m, i) => this.brass(m, when + i * 0.02, 0.07 - i * 0.006, 5.5));
+      this.piano(D2 + 12, when, 0.6, 0, 2.6);
+      this.pad(D2 + 31, when + 0.3, 0.035, 5);
     }
 
-    // back to the real page: a falling sweep
+    // back to the real page: a falling sweep and one low hit
     release() {
       this.log("release", []);
       if (!this.ready()) return;
-      const ctx = this.ctx;
+      this.stopScore();
       const t = this.now() + 0.01;
-      const src = ctx.createBufferSource();
-      src.buffer = this.noiseBuf;
-      src.loop = true;
-      const bp = ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.Q.value = 1;
-      bp.frequency.setValueAtTime(3000, t);
-      bp.frequency.exponentialRampToValueAtTime(220, t + 1);
-      const g = this.bus(t, 0, 0.5);
-      g.gain.setValueAtTime(0.12, t);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + 1.1);
-      src.connect(bp);
-      bp.connect(g);
-      src.start(t);
-      src.stop(t + 1.2);
-      this.piano(E2 + 12, t + 0.05, 0.3, 0, 2.5);
+      this.swell(t, t + 0.05, t + 1.1, 3000, 220, 0.12);
+      this.timp(D2, t + 0.05, 0.7);
+      this.brass(D2, t + 0.05, 0.06, 2.2);
     }
 
     close(after = 0) {
+      this.stopScore();
       if (!this.ctx || this.fakeNow != null) return;
       const ctx = this.ctx;
       const t = ctx.currentTime;
@@ -3905,10 +4065,10 @@
       btnHost.style.cssText = "all:initial;position:fixed;z-index:2147483000;" + (v === "top" ? "top" : "bottom") + ":16px;" + (h === "left" ? "left" : "right") + ":16px;";
       const root = btnHost.attachShadow({ mode: "open" });
       const style = document.createElement("style");
-      style.textContent = "button{all:initial;display:inline-flex;align-items:center;gap:8px;padding:10px 14px 10px 12px;border-radius:999px;background:#1E1E1E;color:#fff;font:500 13px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .15s ease,box-shadow .15s ease}button:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.14)}button:focus-visible{outline:2px solid #0D99FF;outline-offset:2px}svg{width:14px;height:14px;display:block}";
+      style.textContent = "button{all:initial;display:inline-flex;align-items:center;gap:8px;padding:10px 14px 10px 12px;border-radius:999px;background:#0B0B0E;color:#FFC700;font:500 13px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .15s ease,box-shadow .15s ease}button:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.14)}button:focus-visible{outline:2px solid #FFC700;outline-offset:2px}svg{width:14px;height:14px;display:block}";
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="#0D99FF" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3l16 7-7 2.2L10.2 20z"/></svg>';
+      btn.innerHTML = `<svg viewBox="0 0 28 28" style="width:18px;height:18px">${BAT_SVG.replace(/#0B0B0E/g, "#FFC700").replace(/<circle[^>]*>/g, "")}</svg>`;
       btn.appendChild(document.createTextNode(cfg.label));
       btn.addEventListener("click", () => start());
       root.append(style, btn);
