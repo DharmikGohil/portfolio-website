@@ -1,0 +1,154 @@
+---
+title: "Why Most RAG Systems Fail And How ‘LLM-Based Chunking’ Fixes It!"
+publishedAt: "2025-11-30"
+summary: "Why splitting text by meaning, instead of size, leads to better context and more reliable LLM responses."
+subtitle: "Why splitting text by meaning, instead of size, leads to better context and more reliable LLM responses."
+medium: "https://medium.com/@dharmikgohil/why-most-rag-systems-fail-and-how-llm-based-chunking-fixes-it-fcb2e30fadd7"
+tag: "machine-learning"
+---
+
+![LLM-based-chunking-img](https://cdn-images-1.medium.com/max/1024/1*uLerjIw-sFUAHuYG96kzAA.png)
+
+A few months ago, I was testing an early Retrieval Augmented Generation pipeline. Everything looked fine on the surface. The embeddings were clean, retrieval was fast, and the model responded immediately.
+
+But the answers felt strangely incomplete.<br />A legal clause came back as half a sentence.<br />A technical question returned code without the explanation.<br />A research query gave me random lines that had no connection to each other.
+
+It took time to understand what was actually wrong.<br />The issue was not the model.<br />And it was not the vector database.
+
+The quiet culprit was the very first step in the pipeline: chunking.
+
+## The Hidden Weak Spot in Most RAG Pipelines
+
+![Traditional chunking splits by size. Semantic chunking splits by meaning.](https://cdn-images-1.medium.com/max/1024/1*2Zi_CrTyaVopV36NZ2Whvw.png)
+
+Almost everyone follows the same recipe when building a RAG system. Pick an embedding model, choose a vector database, write a retrieval function, and hope the LLM magically fills the gaps.
+
+Chunking is usually an afterthought:
+
+- Split by character count.
+- Add overlap.
+- Store the chunks.
+- Move on.
+
+The problem with this approach is simple.<br />It cuts based on size, not meaning.
+
+Imagine splitting a contract, a scientific paper, or API documentation using a ruler. You keep the words, but you lose the structure. And once the structure breaks, the LLM is forced to guess the missing context.
+
+That guesswork shows up as incomplete or misleading answers.
+
+## Why Traditional Chunking Breaks Retrieval
+
+Here are a few real situations where traditional chunking creates failure:
+
+Legal documents<br />You ask for a termination clause. The retriever finds half the clause without the conditions. The answer becomes useless.
+
+Technical documentation<br />Developers expect code and explanation to stay together. Traditional chunking often separates them, which makes both unclear.
+
+Research papers<br />A hypothesis might appear in one chunk and the supporting argument in another. Retrieval returns disconnected pieces that do not form a complete thought.
+
+Your vector database is not wrong. It gives you exactly what you stored. If the input is fragmented, the output will be fragmented too.
+
+## The Idea Behind LLM-Based Chunking
+
+![How an LLM reads a document and identifies meaningful boundaries before creating chunks.](https://cdn-images-1.medium.com/max/1024/1*eyN59qSmNaYrQxmWFIASRA.png)
+
+Now imagine a splitter that understands the content before cutting it. That is the main idea behind LLM-based chunking.
+
+Instead of slicing text at fixed intervals, the model tries to understand:
+
+- where ideas begin and end
+- how paragraphs relate
+- where natural transitions occur
+- which explanations belong with which examples
+
+It reads the full document and identifies boundaries the way a human editor would.
+
+The result is simple.<br />Each chunk holds a complete idea.<br />Nothing is cut midway.<br />Meaning stays intact.
+
+This single shift often improves retrieval quality more than changing the embedding model or tuning prompts.
+
+## How Semantic Chunking Works
+
+![Where chunking fits inside the retrieval augmented generation pipeline.](https://cdn-images-1.medium.com/max/1024/1*tRvRuhKUxhA8xJZQV6KWFQ.png)
+
+Here is the basic flow:
+
+1. The LLM reads the full document to understand structure.
+2. It identifies natural breakpoints such as the end of a concept or section.
+3. It produces chunks that are able to stand on their own.
+4. It can also generate summaries, topics, and relationships for each chunk.
+5. These richer chunks go into your vector store.
+
+Later, when a user asks a question, the retrieved context carries complete meaning instead of fragments.
+
+## A Simple Conceptual Example
+
+Here is a minimal TypeScript style example of semantic chunking:
+
+```js
+const documentText = "Your long document here...";
+
+const prompt = `
+Read the document. Identify complete ideas and split accordingly.
+Do not cut sentences. Keep examples with explanations.
+Return JSON with each chunk including content, summary, and index positions.
+Document:
+"""${documentText}"""
+`;
+
+const response = await llm.generate(prompt);
+const chunks = JSON.parse(response.text);
+```
+
+This is not production ready, but it shows the basic idea.<br />The model reads first, then decides where to split.
+
+## Where Semantic Chunking Actually Matters
+
+You should use LLM-based chunking when your content depends heavily on relationships and structure.
+
+Good examples:
+
+- legal documents
+- medical content
+- research papers
+- policy manuals
+- complex technical documentation
+
+In these cases, splitting at arbitrary lengths destroys meaning.
+
+On the other hand, traditional chunking is perfectly fine for:
+
+- FAQs
+- product descriptions
+- simple documents
+- short blog posts
+
+Use semantic chunking only where context is critical.
+
+## Why I Built IngestIQ Around This Idea
+
+When building [*IngestIQ*](https://avestalabs.ai/ingestiq), I realized that many RAG systems fail not because their models are weak, but because the input chunks they rely on are incomplete. The system retrieves exactly what you give it. If your chunks are broken, your answers will always be broken.
+
+So we designed our ingestion pipeline around semantic chunking. The goal was simple: keep ideas intact, index smarter, and give the LLM context that actually makes sense.
+
+Once the chunking improves, retrieval becomes stronger, and the LLM stops guessing.
+
+## Final Thoughts
+
+Chunking is the quiet step in RAG that most people ignore, yet it decides the quality of every answer. If your splits are based on size instead of meaning, your retrieval will always struggle. If your chunks capture complete ideas, your LLM can finally reason instead of filling gaps.
+
+![This makes the message stronger and visually highlights the takeaway.](https://cdn-images-1.medium.com/max/1024/1*Nba0GzLTEBeZ_kKM5nGvXw.png)
+
+You do not fix RAG by pushing bigger models.<br />You fix it by feeding your models better context.
+
+And that starts with chunking that understands what it cuts.
+
+## Coming Next: A Complete Practical Example
+
+In the next article, I will take a real travel brochure PDF, extract the text, and walk through the full semantic chunking process using TypeScript and an LLM.
+
+You will see exactly how chunks are created, what the model returns, how to store them, and how retrieval quality improves compared to traditional splitting.
+
+This will be a hands-on, real working example so you can apply the approach to your own RAG system!
+
+Written by: [*Dharmik Gohil*](https://www.linkedin.com/in/dharmikgohil/)<br />Builder of [*IngestIQ.ai*](https://avestalabs.ai/ingestiq), a platform focused on meaningful document understanding for RAG.

@@ -573,6 +573,25 @@ summary.row:hover .rowTitle {
         font-weight: 600;
     }
 
+    pre {
+        margin: 0 0 24px;
+        padding: 16px 20px;
+        border-radius: 8px;
+        background: var(--neutral-alpha-weak);
+        border: 1px solid var(--neutral-alpha-weak);
+        overflow-x: auto;
+        font-family: var(--font-code), ui-monospace, monospace;
+        font-size: 14px;
+        line-height: 1.6;
+        white-space: pre;
+
+        code {
+            font: inherit;
+            background: none;
+            padding: 0;
+        }
+    }
+
     :not(pre) > code {
         font-family: var(--font-code), monospace;
         font-size: 0.875em;

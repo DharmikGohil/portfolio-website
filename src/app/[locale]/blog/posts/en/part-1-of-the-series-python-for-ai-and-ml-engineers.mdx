@@ -1,0 +1,188 @@
+---
+title: "Part 1 of the series: Python for AI and ML Engineers"
+publishedAt: "2026-01-05"
+summary: "Before you start reading this series, let me give a bit of context about where I am coming from."
+medium: "https://medium.com/@dharmikgohil/part-1-of-the-series-python-for-ai-and-ml-engineers-12ff97d9ef49"
+tag: "artificial-intelligence"
+---
+
+![](https://cdn-images-1.medium.com/max/1024/1*HmzlUlNIzKNAuvnq-bFf9Q.png)
+
+Before you start reading this series, let me give a bit of context about where I am coming from.
+
+I come from a JavaScript background and I already work with llms. most of my work so far has been around building applications and solutions on top of llms. But at some point, I realised i was missing something important. I could use models, but I didn’t really understand how things work internally. How model training actually happens. How custom models are trained. What is really going on in ML beyond calling APIs.
+
+That curiosity pushed me to learn Python properly, from scratch to the point where it actually makes sense for AI and ML work. While learning, I started taking detailed notes but instead of keeping those notes to myself, I decided to turn them into a blog series so others coming from a similar background can learn along with me.
+
+This series focuses on Python specifically from the perspective of AI and ML engineers. These are not generic Python tutorials. These are practical notes and explanations I wish I had when I started.
+
+Ok that’s it, Lfg!!
+
+## Content of this blog
+
+1\. What Python’s execution model actually is <br />2. Why Python chose indentation instead of braces <br />3. How indentation actually defines execution blocks <br />4. Methods vs functions in Python execution <br />5. Chained execution is not magic <br />6. Why this execution model matters in AI and ML <br />7. Common mistakes engineers make here <br />8. One rule to carry forward
+
+## 1. What Python’s execution model actually is
+
+Python executes code top to bottom, line by line.
+
+There is no concept of braces defining blocks.<br />There is no separate syntax to say “this belongs here”.
+
+Instead, indentation is the block.
+
+That is not style. That is logic.
+
+If a line is indented under another line, Python treats it as part of that block.<br />If it is not indented, it is outside. Simple as that.
+
+Once I accepted this, Python stopped feeling magical.
+
+## 2. Why Python chose indentation instead of braces
+
+This is a design choice, not a limitation.
+
+Languages like C, Java, and JavaScript use braces:
+
+```js
+if (x > 0) {
+  doSomething();
+}
+```
+
+Python removes the braces and forces structure through whitespace:
+
+```python
+if x > 0:
+    do_something()
+```
+
+The idea is simple.<br />If code looks nested, it is nested.
+
+There is no way to write misleading code that looks correct but executes differently.<br />Python trades flexibility for clarity.
+
+This matters a lot once your codebase grows.
+
+## 3. How indentation actually defines execution blocks
+
+Consider this code:
+
+```python
+x = 5
+if x > 0:
+    print("positive")
+    print("still inside if")
+print("outside")
+```
+
+What Python sees is:
+
+- The if block starts after the colon
+- Every indented line belongs to that block
+- The moment indentation ends, the block ends
+
+So execution is:
+
+- Check condition
+- Execute both print statements inside the block
+- Always execute the last print
+
+Now look at this:
+
+```python
+if x > 0:
+print("positive")
+```
+
+This fails immediately.
+
+Python throws an error because it expects indentation after the colon.<br />That failure is intentional. Python does not guess.
+
+In ML pipelines, this strictness is a good thing. Silent logic errors are worse than loud crashes.
+
+## 4. Methods vs functions in Python execution
+
+This is another place where Python feels inconsistent if you come from JS.
+
+Example:
+
+```python
+text = "  Hello  "
+text.strip()
+len(text)
+```
+
+At first glance, this looks random. Why is one a method and the other a function?
+
+It is not random.
+
+- strip() belongs to the string object
+- len() is a generic operation that works on many types
+
+Strings know how to clean themselves.<br />Lists do not know what length means in isolation. That logic lives outside.
+
+This distinction matters when you start reading real Python code.<br />Once you see objects as carrying behavior, the language becomes predictable.
+
+## 5. Chained execution is not magic
+
+This line confused me early on:
+
+```python
+clean = text.strip().lower()
+```
+
+What actually happens is very simple:
+
+```python
+cleaned_text = text.strip()   # returns a new string
+final_text = cleaned_text.lower()  # runs on that returned string
+```
+
+Nothing mutates text.
+
+Strings in Python are immutable.<br />Each method returns a new object.
+
+This is why chaining works.<br />It is just normal execution, left to right.
+
+Understanding this now prevents a lot of bugs later.
+
+## 6. Why this execution model matters in AI and ML
+
+Most ML bugs do not come from models.<br />They come from preprocessing.
+
+Things like:
+
+- A cleaning step applied in the wrong order
+- A block running outside a condition
+- A value being reused unintentionally
+
+Python’s strict execution model forces you to be explicit.
+
+If your logic is wrong, Python usually fails fast.<br />That is a feature when you are building data pipelines.
+
+## 7. Common mistakes engineers make here
+
+I see the same issues repeatedly:
+
+- Treating indentation as formatting instead of logic
+- Assuming chained methods modify the original value
+- Reading Python code like JavaScript
+- Ignoring execution order because the code “looks right”
+
+Python does not care how code looks aesthetically.<br />It cares about structure.
+
+## 8. One rule to carry forward
+
+If you understand how Python defines execution blocks, the rest of the language becomes predictable.
+
+This was Part 1 of the series *Python for AI and ML Engineers*, focused on Python’s execution model and why indentation is part of logic.
+
+In Part 2, I will break down Python lists, why they are not arrays, how they are stored in memory, and why this distinction matters when writing ML code.
+
+If you are coming from a JS, backend, or systems background and moving into ML, the next part will likely save you time and confusion.
+
+Thanks for reading :)
+
+You can contact me here :
+
+[Twitter](https://x.com/dharmikgohil_)
+
+[LinkedIn](https://www.linkedin.com/in/dharmikgohil/)

@@ -30,7 +30,16 @@ const nextConfig = {
             { source: '/about', destination: '/', permanent: true },
             { source: '/:locale(en)/about', destination: '/:locale', permanent: true },
         ];
-        return [...legacy, ...about];
+        // Blog now mirrors Medium; keep the old post URLs working.
+        const oldPosts = [
+            ['youtube-vitess-scaling-mysql', 'how-youtube-scaled-mysql-beyond-its-limits-with-vitess'],
+            ['cognis-chatbot-complete-guide', ''],
+            ['system-design-principles', ''],
+        ].flatMap(([from, to]) => [
+            { source: `/blog/${from}`, destination: to ? `/blog/${to}` : '/blog', permanent: true },
+            { source: `/:locale(en)/blog/${from}`, destination: to ? `/:locale/blog/${to}` : '/:locale/blog', permanent: true },
+        ]);
+        return [...legacy, ...about, ...oldPosts];
     },
     eslint: {
         ignoreDuringBuilds: true,

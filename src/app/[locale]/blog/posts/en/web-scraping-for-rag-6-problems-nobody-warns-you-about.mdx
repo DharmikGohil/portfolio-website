@@ -1,0 +1,222 @@
+---
+title: "Web Scraping for RAG: 6 Problems Nobody Warns You About"
+publishedAt: "2026-03-17"
+summary: "When people start building RAG pipelines, web scraping feels like the easy part."
+medium: "https://medium.com/@dharmikgohil/web-scraping-for-rag-6-problems-nobody-warns-you-about-fbf451835410"
+tag: "ai-agent"
+---
+
+![](https://cdn-images-1.medium.com/max/1024/1*INmKcPVQ1Wk0AKc6ouFMsg.jpeg)
+
+When people start building RAG pipelines, web scraping feels like the easy part.
+
+Grab the URL, pull the content, throw it into a vector database. Done.
+
+Then retrieval starts returning garbage and nobody knows why. The answer is almost always upstream. In how the content was scraped, cleaned, and chunked before it ever reached the embeddings.
+
+This is a complete breakdown of what actually goes into a production-grade web scraping pipeline for RAG. Every problem, why it happens, and how to fix it.
+
+## Traditional Scraping vs RAG Scraping
+
+These are not the same problem and treating them as such is where most pipelines go wrong.
+
+Traditional scraping collects data. Prices, inventory, listings. The content is structured, repetitive, and you usually know exactly what fields you want. A broken scrape is obvious. The field is missing or wrong.
+
+RAG scraping collects knowledge. Documentation, articles, guides, explanations. The content is unstructured, contextual, and the quality of what you extract directly determines the quality of every answer your AI system gives. A broken scrape is invisible. The content looks fine but retrieval silently fails.
+
+The pipeline that works perfectly for one breaks completely for the other.
+
+## Problem 1: Modern Websites Don’t Have Content in the HTML
+
+Send a simple HTTP GET request to most modern websites and you get back an empty shell. A handful of div tags, some script references, nothing useful. The actual content loads after the JavaScript executes. That only happens in a real browser environment.
+
+```text
+fetch URL with HTTP GET
+→ response is mostly empty HTML shell
+→ actual content never loaded because JS never ran
+```
+
+the fix:
+
+![](https://cdn-images-1.medium.com/max/1024/1*24xT6X1oEZPApojekwTkGA.png)
+
+Use a headless browser to render the page before extracting anything. Tools that handle this well:
+
+Playwright - full control, handles complex JS rendering, good for custom scraping logic.
+
+Crawl4AI - open source, built specifically for AI pipelines. Handles rendering, content extraction, outputs clean markdown out of the box.
+
+Firecrawl - managed SaaS option if you don’t want to self-host. Good for getting started fast.
+
+The self-hosted route with Crawl4AI or Playwright as a Docker container is worth it at scale. When you’re scraping 500 pages for a knowledge base, SaaS billing adds up and you want the scraper running right next to your backend anyway.
+
+## Problem 2: A Webpage is Mostly Noise
+
+Even after you have rendered HTML, most of it is useless.
+
+Navigation bars. Footers. Cookie consent banners. Sidebar widgets. Ad containers. Social sharing buttons. On a typical documentation page, less than 20% of the raw HTML is the actual content you want.
+
+Every piece of noise that survives into your chunks pollutes retrieval later. A footer that says “© 2024 Company Inc. All rights reserved. Privacy Policy. Terms of Service.” appearing on 200 scraped pages means that text ends up in 200 chunks. It starts matching queries it has no business matching.
+
+the fix:
+
+![](https://cdn-images-1.medium.com/max/1024/1*laIPpkS1D6uM2G6_LJHbYg.png)
+
+Run the rendered HTML through a content extractor before doing anything else. Mozilla’s Readability algorithm (the same thing that powers Firefox Reader Mode) identifies the main content body and strips everything else. Crawl4AI applies this automatically.
+
+```text
+take rendered HTML
+→ run through Readability or content extractor
+→ strip nav, footer, ads, banners
+→ output: clean markdown with only headings, paragraphs,
+   lists, code blocks, tables
+```
+
+The output you want is clean markdown with all layout chrome removed. Just content, headings, lists, code blocks, tables. Nothing else.
+
+## Problem 3: Images Carry Knowledge Too
+
+Most scraping pipelines throw away images entirely. But a diagram, a chart, a screenshot in documentation is not decorative. It is carrying real information that users might ask questions about.
+
+When a user asks about a concept that was only explained in a diagram, the RAG system has no way to find it. That context is permanently gone.
+
+the fix:
+
+![](https://cdn-images-1.medium.com/max/1024/1*QAUw4EPSjQkpAR-cqzQABQ.png)
+
+Run an image analysis step after scraping before chunking.
+
+```text
+for each image found in scraped markdown:
+  if image looks decorative (small size, known icon pattern):
+    remove it
+  else:
+    send image to vision model with prompt:
+    "describe what this diagram shows and what 
+    technical concept it explains"
+    
+    replace image URL in markdown with that description
+output: markdown where every contextual image is now 
+readable text that can be embedded and retrieved
+```
+
+Now when someone asks about a concept that was only shown in a diagram, the description is in the chunk and retrieval can find it.
+
+## Problem 4: Naive Chunking Destroys Meaning
+
+Character-based chunking means splitting every N characters. It feels reasonable until you see what it actually does.
+
+It cuts paragraphs in half mid-sentence. It separates a list from the heading that gives it context. It splits a code block across two chunks so neither chunk makes sense on its own.
+
+The result: every embedding represents a fragment of an idea instead of a complete one. Retrieval pulls in fragments. The LLM tries to answer from fragments. Quality tanks.
+
+the fix:
+
+![](https://cdn-images-1.medium.com/max/1024/1*3MDfndNxRwGyEKSSULo2vw.png)
+
+Send your markdown to an LLM for semantic chunking instead of splitting by character count.
+
+```text
+send full markdown to LLM with prompt:
+"split this into semantic chunks where each chunk 
+represents one complete idea. do not split mid-paragraph, 
+mid-list, or mid-code-block."
+```
+
+But the part that really moves the needle: for each chunk, have the LLM also generate 2–3 natural language questions a user might ask to find that information.
+
+```text
+output per chunk:
+{
+  content: "the actual chunk text",
+  questions: [
+    "how do I authenticate with the API?",
+    "what format do API keys use?",
+    "where do I pass the API key in the request?"
+  ]
+}
+```
+
+Why does this matter so much?
+
+When a user asks “how do I log in?” the raw chunk might say “authentication is handled via API keys passed in the request header.” The similarity between those two is low. The words barely overlap.
+
+But the generated question “how do I authenticate with the API?” scores high similarity. Retrieval finds it correctly.
+
+You are pre-computing the ways users will ask about each piece of content and storing those as retrieval targets. The improvement in accuracy is significant.
+
+## Problem 5: Scale Needs to Be Incremental
+
+One URL is a manual job. A 500 page documentation site needs a completely different approach.
+
+Manually listing URLs does not scale. Blindly re-scraping everything on every run wastes time and money.
+
+the fix:
+
+![](https://cdn-images-1.medium.com/max/1024/1*FVMOSOBHsJQL5Q-iIp236g.png)
+
+Every documentation site has a sitemap.xml at /sitemap.xml. It is a machine-readable index of every URL on the site. Parse it, extract all URLs, run each through your pipeline.
+
+```text
+fetch baseUrl/sitemap.xml
+→ parse XML and extract all URLs
+→ filter to relevant paths only
+for each URL:
+  if URL already exists in knowledge base:
+    skip
+  if URL previously failed:
+    add to failed queue for separate reprocessing
+  else:
+    run through scraping pipeline
+    wait 300ms before next request
+```
+
+Only process new or changed content. At scale this is the difference between a pipeline that finishes in minutes and one that runs for hours.
+
+## Problem 6: Track What It Costs
+
+Every page scraped becomes multiple LLM calls once you add image analysis, semantic chunking, and question generation.
+
+At small scale this is invisible. At 500 pages it becomes real money. At 5000 pages it becomes a budget conversation nobody wants to have after the fact.
+
+the fix:
+
+![](https://cdn-images-1.medium.com/max/1024/1*IJwUODfHTwPa0ezL30Kx3w.png)
+
+Track tokens and cost at every LLM step in the pipeline. Store it alongside the document record.
+
+```text
+for each LLM call in the pipeline:
+  record:
+    - step name (image analysis / chunking / question gen)
+    - input token count
+    - output token count
+    - estimated cost
+at end of ingestion run:
+  total cost = sum of all LLM call costs
+  log cost per document and cost per pipeline step
+```
+
+With visibility you can optimize. Maybe image analysis only runs on technical docs not marketing pages. Maybe question generation runs on fewer chunks for low-traffic content. Without it you are flying blind.
+
+## The Full Pipeline
+
+![every step exists because skipping it causes a specific failure downstream. this is the minimum viable pipeline for RAG scraping that works in production.](https://cdn-images-1.medium.com/max/1024/1*ZCRAGKlHrpNu3C72RCHu9Q.png)
+
+```text
+headless browser renders page
+→ content extraction strips noise to clean markdown
+→ image analysis replaces contextual images with descriptions
+→ LLM semantic chunking groups content by meaning
+→ question generation adds retrieval targets per chunk
+→ vector embeddings
+→ searchable knowledge base
+```
+
+Each step exists because skipping it causes a specific, measurable failure downstream. This is not over-engineering. It is the minimum viable pipeline for RAG scraping that actually works in production.
+
+*this is the pipeline we built into IngestIQ, a document and web ingestion layer for RAG pipelines. if you’re building knowledge bases from web content and want this without the infrastructure work, check it out at *[*Ingestiq*](https://ingestiq.ai)*. cooking at *[*Avestalabs*](https://avestalabs.ai)*.*
+
+Written by: [Dharmik Gohil](https://www.linkedin.com/in/dharmikgohil)<br />AI Product Engineer<br />[Twitter](https://x.com/dharmikgohil_) :)
+
+#RAG, #AIAGENT, #webscraping, #softwareengineering, #ai

@@ -13,6 +13,8 @@ type Metadata = {
     title: string;
     publishedAt: string;
     summary: string;
+    subtitle?: string;
+    medium?: string;
     image?: string;
     images: string[];
     tag?: string;
@@ -39,6 +41,8 @@ function readMDXFile(filePath: string) {
         title: data.title || '',
         publishedAt: data.publishedAt,
         summary: data.summary || '',
+        subtitle: data.subtitle || '',
+        medium: data.medium || '',
         image: data.image || '',
         images: data.images || [],
         tag: data.tag || [],

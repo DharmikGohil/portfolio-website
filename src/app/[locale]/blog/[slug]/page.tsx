@@ -119,7 +119,7 @@ export default function Blog({ params }: BlogParams) {
 			<Link href={`/${params.locale}/blog`} className={styles.sectionAction}>← Writing</Link>
 			<header style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 				<h1 className={styles.postTitle}>{post.metadata.title}</h1>
-				{post.metadata.summary && <p className={styles.postSummary}>{post.metadata.summary}</p>}
+				{post.metadata.subtitle && <p className={styles.postSummary}>{post.metadata.subtitle}</p>}
 				<div className={styles.postMeta}>
 					<img className={styles.avatar} style={{ width: 32, height: 32 }} src={person.avatar} alt="" width={32} height={32} />
 					<span>{person.name}</span>
@@ -132,6 +132,11 @@ export default function Blog({ params }: BlogParams) {
 			<div className={styles.article}>
 				<CustomMDX source={post.content} />
 			</div>
+			{post.metadata.medium && (
+				<p className={styles.postMeta} style={{ borderTop: '1px solid var(--neutral-alpha-weak)', paddingTop: 24 }}>
+					Originally published on&nbsp;<a className={styles.link} href={post.metadata.medium} target="_blank" rel="noreferrer">Medium</a>
+				</p>
+			)}
 			<ScrollToHash />
 		</article>
 	)
