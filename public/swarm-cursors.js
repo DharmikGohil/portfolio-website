@@ -42,15 +42,16 @@
   const KEY = "__swarmRebuild";
   if (window[KEY]) return;
   const SCRIPT_EL = document.currentScript;
-  // Optional soundtrack: an official YouTube upload, played in a visible
-  // embedded player (data-music="<video id>", data-music-title="...").
-  // When set, the synthesized score steps aside and only the foley stays.
+  // Optional soundtrack: an audio file (data-music="/audio/track.mp3") played
+  // through the effect's own audio graph, so the sound toggle and the exit
+  // fade apply to it. When set, the synthesized score steps aside and only
+  // the foley (wings, clicks, keys) stays on top.
   const MUSIC = (() => {
     const ds = (SCRIPT_EL && SCRIPT_EL.dataset) || {};
     const user = window.SwarmCursorsConfig || {};
-    const id = String(ds.music || user.music || "").trim();
-    if (!/^[\w-]{11}$/.test(id)) return null;
-    return { id, title: String(ds.musicTitle || user.musicTitle || ""), start: Number(ds.musicStart || user.musicStart || 0) || 0 };
+    const src = String(ds.music || user.music || "").trim();
+    if (!src) return null;
+    return { src, gain: Number(ds.musicGain || user.musicGain || 0.85) || 0.85 };
   })();
 
   // ---------------------------------------------------------------- constants
@@ -1552,7 +1553,7 @@
 .badges,.cursors{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .badge{position:absolute;transform:translate(-50%);padding:1px 4px;border-radius:2px;color:#fff;font:600 11px/16px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cursor{position:absolute;left:0;top:0;will-change:transform}
-.cursor svg{position:absolute;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,199,0,.35)) drop-shadow(0 2px 2px rgba(0,0,0,.5))}.cursor .wl,.cursor .wr{transform-box:view-box;animation:flap var(--fs,.26s) ease-in-out var(--fd,0s) infinite}.cursor .wl{transform-origin:12.2px 13px}.cursor .wr{transform-origin:15.8px 13px}.music{position:absolute;top:32px;right:16px;width:356px;max-width:calc(100% - 32px);border-radius:12px;overflow:hidden;background:#0B0B0E;box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,199,0,.25);pointer-events:auto;z-index:5}.music iframe{display:block;width:100%;height:200px;border:0}.music .mh{padding:8px 12px 0;font:600 12px/1.4 Inter,system-ui,sans-serif;color:#fff}.music .mh[hidden]{display:none}.music .mt{padding:8px 12px;font:500 11px/1.4 Inter,system-ui,sans-serif;color:#FFC700;letter-spacing:.01em}@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.45)}}@media (prefers-reduced-motion:reduce){.cursor .wl,.cursor .wr{animation:none}}
+.cursor svg{position:absolute;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,199,0,.35)) drop-shadow(0 2px 2px rgba(0,0,0,.5))}.cursor .wl,.cursor .wr{transform-box:view-box;animation:flap var(--fs,.26s) ease-in-out var(--fd,0s) infinite}.cursor .wl{transform-origin:12.2px 13px}.cursor .wr{transform-origin:15.8px 13px}@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.45)}}@media (prefers-reduced-motion:reduce){.cursor .wl,.cursor .wr{animation:none}}
 .rulers{position:absolute;inset:0;pointer-events:none}
 .ruler{position:absolute;background:#2c2c2c;pointer-events:none}
 .ruler svg{display:block}
@@ -3118,7 +3119,6 @@
       this.ctx = null;
       this.bpm = 120;
       this.music = !!MUSIC;
-      this.onToggle = null;
       this.timer = null;
       this.loopT0 = null;
       this.slots = new Map();
@@ -3197,7 +3197,6 @@
 
     setOn(on) {
       this.on = soundPref = on;
-      if (this.onToggle) this.onToggle(on);
       if (!this.ctx) return;
       const t = this.ctx.currentTime;
       this.out.gain.cancelScheduledValues(t);
@@ -3246,6 +3245,28 @@
         s.connect(this.verb);
       }
       return g;
+    }
+
+    // The soundtrack: fetched and decoded on start, faded in, straight to the
+    // output stage (past the compressor and reverb, so it plays as mixed).
+    async playTrack() {
+      if (!MUSIC || !this.ctx || this.fakeNow != null) return;
+      try {
+        const res = await fetch(MUSIC.src);
+        if (!res.ok) return;
+        const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+        if (this.closed) return;
+        const t = this.ctx.currentTime + 0.02;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(MUSIC.gain, t + 0.35);
+        src.connect(g);
+        g.connect(this.out);
+        src.start(t);
+        this.track = src;
+      } catch (_) {}
     }
 
     // Dark stab: detuned saws through a closing lowpass, with a sub sine
@@ -3652,6 +3673,7 @@
 
     close(after = 0) {
       this.stopScore();
+      this.closed = true;
       if (!this.ctx || this.fakeNow != null) return;
       const ctx = this.ctx;
       const t = ctx.currentTime;
@@ -3701,7 +3723,7 @@
       this.engine = new Engine(this.view);
       this.sfx = new Sound();
       this.sfx.init();
-      if (MUSIC) this.mountMusic();
+      if (MUSIC) this.sfx.playTrack();
       this.engine.sfx = this.sfx;
       this.engine.onStart = () => this.view.intro.classList.add("gone");
       this.engine.onComplete = () => this.onComplete();
@@ -3837,57 +3859,6 @@
       setTimeout(() => this.renderSoundBtn(), 80);
     }
 
-    // The soundtrack plays in YouTube's own player, visible in the corner with
-    // its credit, so the official upload is what plays (no copied audio).
-    mountMusic() {
-      const q = new URLSearchParams({
-        autoplay: "1", enablejsapi: "1", playsinline: "1", rel: "0", controls: "1",
-        start: String(MUSIC.start), origin: location.origin,
-      });
-      const card = document.createElement("div");
-      card.className = "music";
-      card.innerHTML =
-        `<iframe src="https://www.youtube-nocookie.com/embed/${MUSIC.id}?${q}" title="${MUSIC.title.replace(/"/g, "&quot;") || "Soundtrack"}" ` +
-        `allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>` +
-        `<div class="mh" hidden>Your browser muted it. Click the player for sound.</div>` +
-        (MUSIC.title ? `<div class="mt"></div>` : "");
-      if (MUSIC.title) card.querySelector(".mt").textContent = MUSIC.title;
-      this.view.root.appendChild(card);
-      this.musicFrame = card.querySelector("iframe");
-      this.sfx.onToggle = (on) => this.musicCmd(on ? "unMute" : "mute");
-      const hint = card.querySelector(".mh");
-      // YouTube reports its state back; if the browser forced a muted start,
-      // say so on the card (only a click inside the player can unmute it).
-      const onMsg = (e) => {
-        if (!this.musicFrame || e.source !== this.musicFrame.contentWindow) return;
-        let d;
-        try {
-          d = JSON.parse(e.data);
-        } catch (_) {
-          return;
-        }
-        if (d && d.info && typeof d.info.muted === "boolean") hint.hidden = !(d.info.muted && this.sfx.on);
-      };
-      window.addEventListener("message", onMsg);
-      (this.unbinds = this.unbinds || []).push(() => window.removeEventListener("message", onMsg));
-      this.musicFrame.addEventListener("load", () => {
-        const w = this.musicFrame && this.musicFrame.contentWindow;
-        if (w) w.postMessage(JSON.stringify({ event: "listening", id: "swarm", channel: "widget" }), "*");
-        if (!this.sfx.on) this.musicCmd("mute");
-      });
-    }
-
-    musicCmd(func, args = []) {
-      const w = this.musicFrame && this.musicFrame.contentWindow;
-      if (w) w.postMessage(JSON.stringify({ event: "command", func, args }), "*");
-    }
-
-    fadeMusic(secs) {
-      if (!this.musicFrame) return;
-      const steps = 8;
-      for (let i = 1; i <= steps; i++) setTimeout(() => this.musicCmd("setVolume", [Math.round(100 * (1 - i / steps))]), (secs * 1000 * i) / steps);
-    }
-
     renderSoundBtn() {
       const b = this.view.root.querySelector('[data-a="sound"]');
       if (!b || !this.sfx) return;
@@ -3987,7 +3958,6 @@
 
     destroy(reveal) {
       unhidePage();
-      this.fadeMusic(reveal ? 1.1 : 0.2);
       if (this.sfx) {
         if (reveal) this.sfx.release();
         this.sfx.close(reveal ? 1.4 : 0.25);
@@ -4143,6 +4113,7 @@
       btn.innerHTML = `<svg viewBox="0 0 28 28" style="width:18px;height:18px">${BAT_SVG.replace(/#0B0B0E/g, "#FFC700").replace(/<circle[^>]*>/g, "")}</svg>`;
       btn.appendChild(document.createTextNode(cfg.label));
       btn.addEventListener("click", () => start());
+      if (MUSIC) btn.addEventListener("pointerenter", () => fetch(MUSIC.src).catch(() => {}), { once: true });
       root.append(style, btn);
       document.body.appendChild(btnHost);
     }
