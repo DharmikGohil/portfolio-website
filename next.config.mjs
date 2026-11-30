@@ -18,11 +18,11 @@ const nextConfig = {
     compress: true,
     poweredByHeader: false,
     async redirects() {
-        // Send the legacy .in domain (apex + www) to the new .com, keeping path and query.
-        return ['dharmikgohil.in', 'www.dharmikgohil.in', 'www.dharmikgohil.com'].map((host) => ({
+        // Send the legacy .in domain (apex + www) to https://www.dharmikgohil.com, keeping path and query.
+        return ['dharmikgohil.in', 'www.dharmikgohil.in'].map((host) => ({
             source: '/:path*',
             has: [{ type: 'host', value: host }],
-            destination: 'https://dharmikgohil.com/:path*',
+            destination: 'https://www.dharmikgohil.com/:path*',
             permanent: true,
         }));
     },
