@@ -116,7 +116,7 @@ export default function Home(
 				</div>
 				<ul className={styles.lines} style={{ fontSize: 15 }}>
 					<li><strong>Measure before tuning.</strong> An agent gets an eval before it gets a better prompt: LLM-as-a-Judge scores, tracked in MLflow.</li>
-					<li><strong>Break it on purpose.</strong> Synthetic conversations built with DSPy and HuggingFace models push agents into edge cases.</li>
+					<li><strong>Break it on purpose.</strong> Synthetic conversations built with HuggingFace models push agents into edge cases.</li>
 					<li><strong>Let failures write the next version.</strong> A refinement loop rewrites agent instructions from eval results. On one launch it replaced 40+ manual test cycles.</li>
 				</ul>
 			</Section>

@@ -78,7 +78,7 @@ const about = {
     intro: {
         display: true,
         title: 'Introduction',
-        description: <>AI Engineer with hands-on experience building production-grade GenAI applications including RAG systems, multi-agent workflows, Text2SQL pipelines, and LLM fine-tuning. My work spans the full LLMOps lifecycle: model serving, evaluation, monitoring, and deployment on AWS and cloud platforms. I bring a background in data science and machine learning with practical use of PyTorch, HuggingFace, LangChain, and DSPy for building and evaluating AI systems. Currently building IngestIQ.ai, a production RAG platform using MCP-based agent workflows for intelligent document ingestion and semantic retrieval.</>
+        description: <>AI Engineer with hands-on experience building production-grade GenAI applications including RAG systems, multi-agent workflows, Text2SQL pipelines, and LLM fine-tuning. My work spans the full LLMOps lifecycle: model serving, evaluation, monitoring, and deployment on AWS and cloud platforms. I bring a background in data science and machine learning with practical use of PyTorch, HuggingFace and LangChain for building and evaluating AI systems. Currently building IngestIQ.ai, a production RAG platform using MCP-based agent workflows for intelligent document ingestion and semantic retrieval.</>
     },
     work: {
         display: true,
@@ -97,12 +97,12 @@ const about = {
                     <>Implemented Model Context Protocol (MCP) to structure agent context, letting LLMs reliably access tools and retrieved data across multi-step pipelines.</>,
                     <>Built a closed-loop agentic pipeline that turns a plain-language idea into requirements, an AI agent, and evaluation, then analyzes failures and self-improves, eliminating 40+ manual test cycles before launch.</>,
                     <>Created a Text2SQL module that lets users query structured data through natural language with automatic SQL generation and validation.</>,
-                    <>Engineered a synthetic conversation generator using HuggingFace models and DSPy to simulate diverse interactions and stress-test agents against edge cases and failure scenarios before production.</>,
+                    <>Engineered a synthetic conversation generator using HuggingFace models to simulate diverse interactions and stress-test agents against edge cases and failure scenarios before production.</>,
                     <>Implemented an LLM-as-a-Judge evaluation module that scores agent performance, surfaces failure patterns, and produces refinement insights, with experiments tracked in MLflow.</>,
                     <>Built a self-refinement loop that autonomously updates agent instructions from evaluation analysis and re-evaluates, measurably improving reliability each iteration.</>,
                     <>Set up LLMOps practices including model deployment pipelines, model serving, monitoring, and evaluation workflows on AWS, and advised internal teams on GenAI adoption.</>
                 ],
-                techStack: ['AWS', 'Docker', 'Python', 'TypeScript', 'PostgreSQL', 'Vector DBs', 'LangChain', 'HuggingFace', 'DSPy', 'MLflow', 'MCP', 'Event-Driven Systems'],
+                techStack: ['AWS', 'Docker', 'Python', 'TypeScript', 'PostgreSQL', 'Vector DBs', 'LangChain', 'HuggingFace', 'MLflow', 'MCP', 'Event-Driven Systems'],
                 images: []
             },
             {
@@ -179,7 +179,7 @@ const about = {
             },
             {
                 title: 'ML & Data Science',
-                description: <>PyTorch, pandas, scikit-learn, HuggingFace, LangChain, DSPy, MLflow, Vector Databases</>,
+                description: <>PyTorch, pandas, scikit-learn, HuggingFace, LangChain, MLflow, Vector Databases</>,
                 images: []
             },
             {
@@ -228,7 +228,7 @@ const about = {
             },
             {
                 title: 'Reliable Agent Evaluation',
-                description: 'Designed synthetic conversation generation with DSPy and an LLM-as-a-Judge module to stress-test agents against edge cases and surface actionable failure patterns.'
+                description: 'Designed synthetic conversation generation and an LLM-as-a-Judge module to stress-test agents against edge cases and surface actionable failure patterns.'
             }
         ]
     },

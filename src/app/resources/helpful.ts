@@ -131,15 +131,6 @@ export const resources: Resource[] = [
     },
     {
         "category": "LLMs and agents",
-        "title": "DSPy",
-        "by": "Stanford NLP",
-        "type": "Tool",
-        "description": "Program LLM pipelines instead of hand-writing prompts, then optimise them against a metric.",
-        "link": "https://dspy.ai/",
-        "pick": false
-    },
-    {
-        "category": "LLMs and agents",
         "title": "Prompt Engineering Guide",
         "by": "DAIR.AI",
         "type": "Guide",

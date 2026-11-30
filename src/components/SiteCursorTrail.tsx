@@ -16,7 +16,6 @@ const SKILL_WORDS = [
     "LLMOps",
     "MCP",
     "LangChain",
-    "DSPy",
     "HuggingFace",
     "Text2SQL",
     "Vector DBs",
