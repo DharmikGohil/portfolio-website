@@ -18,9 +18,9 @@ export function StackMarquee() {
                             <span key={s.name} className={styles.pill}>
                                 {typeof s.icon === 'string' ? (
                                     <img src={s.icon} alt="" width={16} height={16} loading="lazy" decoding="async" />
-                                ) : (
+                                ) : s.icon ? (
                                     <s.icon size={16} aria-hidden />
-                                )}
+                                ) : null}
                                 {s.name}
                             </span>
                         ))}

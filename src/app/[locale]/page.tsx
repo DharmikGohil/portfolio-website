@@ -92,26 +92,26 @@ export default function Home(
 						<h1 className={styles.name}>{person.name}</h1>
 						<span className={styles.status}>
 							<span className={styles.dot} aria-hidden />
-							AI Engineer at
+							AI Product Engineer at
 							<a className={styles.orgLink} href="https://avestalabs.ai" target="_blank" rel="noreferrer">
 								<img src="/images/logos/avestalabs.png" alt="" width={16} height={16} />
-								AvestaLabs.ai
+								Avesta Labs
 							</a>
 							· {person.location}
 						</span>
 					</div>
 				</div>
-				<p className={styles.headline}>I build production RAG and multi-agent systems, and the evals that keep them honest</p>
+				<p className={styles.headline}>I build agentic AI systems that businesses can rely on in production, and the evals that prove it</p>
 				<SocialLinks social={social} />
 			</header>
 
 			<Section title="Summary" id="summary">
 				<div>
 					<p className={styles.prose}>
-						I&apos;m an AI engineer. Right now I&apos;m building <a className={styles.link} href="https://www.ingestiq.ai" target="_blank" rel="noreferrer">IngestIQ.ai</a>, a RAG platform that turns messy documents into something agents can retrieve from, using MCP-based workflows.
+						My work spans agentic RAG, multi-agent workflows and evaluation: turning scattered company knowledge into answers AI agents can act on and trace back to the source. Most recently I co-built <a className={styles.link} href="https://www.ingestiq.ai" target="_blank" rel="noreferrer">IngestIQ.ai</a>, a platform that turns unstructured data into AI-ready knowledge through intelligent parsing, semantic chunking, embeddings, hybrid search and MCP-powered retrieval.
 					</p>
 					<p className={styles.prose}>
-						The question I care about most with AI systems is a plain one: how do you know it works? So most of my time goes into evaluation: LLM-as-a-Judge scoring, synthetic conversations that stress agents before users do, and loops that refine agents from their own failures. Before AI I built serverless ETL and search on AWS, and the testing habits came with me.
+						I work where software engineering meets applied AI. An engineering mindset shapes how these systems are built, so they stay scalable, observable and maintainable, from distributed ingestion pipelines to retrieval and evaluation frameworks. A product mindset shapes why they matter, so what ships is accurate, measurable and worth paying for.
 					</p>
 				</div>
 				<ul className={styles.lines} style={{ fontSize: 15 }}>
@@ -119,6 +119,9 @@ export default function Home(
 					<li><strong>Break it on purpose.</strong> Synthetic conversations built with HuggingFace models push agents into edge cases.</li>
 					<li><strong>Let failures write the next version.</strong> A refinement loop rewrites agent instructions from eval results. On one launch it replaced 40+ manual test cycles.</li>
 				</ul>
+				<p className={styles.prose}>
+					I use TypeScript most days, but I pick the language and framework that fit the problem instead of sticking to one ecosystem. Outside work I&apos;m usually trying new foundation models, reading ML papers, reverse engineering developer tools, contributing to open source and building side projects.
+				</p>
 			</Section>
 
 			<Section title="Experience" id="experience">

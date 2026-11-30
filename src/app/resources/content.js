@@ -6,7 +6,7 @@ const person = {
     get name() {
         return `${this.firstName} ${this.lastName}`;
     },
-    role: 'AI Engineer @AvestaLabs.ai | Building IngestIQ.ai',
+    role: 'AI Product Engineer at Avesta Labs',
     avatar: '/images/avatar.png',
     location: 'Ahmedabad, Gujarat, India',
     languages: ['English', 'Hindi', 'Gujarati']
@@ -14,8 +14,8 @@ const person = {
 
 const contact = {
     display: true,
-    title: <>Get in touch with me</>,
-    description: <>Have a project in mind, want to collaborate, or just want to say hello? Fill out the form below and I'll get back to you as soon as I can.</>,
+    title: <>Let&apos;s talk</>,
+    description: <>I&apos;m always happy to connect with engineers, researchers and founders building ambitious AI products. Send a note and I&apos;ll get back to you.</>,
     email: 'dharmikgohil.dev@gmail.com'
 }
 
@@ -54,8 +54,8 @@ const social = [
 
 const home = {
     label: 'Home',
-    title: `${person.name} | AI Engineer`,
-    description: `Dharmik Gohil, AI Engineer @AvestaLabs.ai. Building IngestIQ.ai, a production RAG platform with MCP-based multi-agent workflows. Specializing in GenAI applications, LLMOps, multi-agent systems, and RAG.`,
+    title: `${person.name} | AI Product Engineer`,
+    description: `Dharmik Gohil, AI Product Engineer at Avesta Labs. I build agentic AI systems businesses can rely on in production: agentic RAG, multi-agent workflows and evaluation. Co-built IngestIQ.ai.`,
     headline: <>AI Engineer</>,
     subline: <>I build <LinkPreview url="https://www.ingestiq.ai">IngestIQ.ai</LinkPreview>, a production RAG platform with MCP-based multi-agent workflows, and work on GenAI applications, LLMOps and evaluation at <LinkPreview url="https://avestalabs.ai">AvestaLabs.ai</LinkPreview></>
 }
@@ -93,7 +93,7 @@ const about = {
                 location: 'Ahmedabad, Gujarat',
                 type: 'Full Time',
                 achievements: [
-                    <>Architected IngestIQ.ai, a production-grade RAG platform with a practical multi-agent system that automates document ingestion, embedding, and semantic retrieval using LLMs and LangChain.</>,
+                    <>Co-built IngestIQ.ai, a production-grade RAG platform with a practical multi-agent system that automates document ingestion, embedding, and semantic retrieval using LLMs and LangChain.</>,
                     <>Implemented Model Context Protocol (MCP) to structure agent context, letting LLMs reliably access tools and retrieved data across multi-step pipelines.</>,
                     <>Built a closed-loop agentic pipeline that turns a plain-language idea into requirements, an AI agent, and evaluation, then analyzes failures and self-improves, eliminating 40+ manual test cycles before launch.</>,
                     <>Created a Text2SQL module that lets users query structured data through natural language with automatic SQL generation and validation.</>,
