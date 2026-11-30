@@ -15,8 +15,8 @@ import { getMessages, getTranslations, unstable_setRequestLocale } from 'next-in
 import { routing } from "@/i18n/routing";
 import { renderContent } from "@/app/resources";
 import { Background, Flex } from "@/once-ui/components";
-import GlobalLoading from '@/components/GlobalLoading';
-import CommandPalette from '@/components/CommandPalette';
+import dynamic from 'next/dynamic';
+const CommandPalette = dynamic(() => import('@/components/CommandPalette'));
 import { Analytics } from '@vercel/analytics/next';
 
 export async function generateMetadata(
@@ -125,7 +125,6 @@ export default async function RootLayout({
 					fillWidth margin="0" padding="0"
 					direction="column">
 					<CommandPalette />
-					<GlobalLoading />
 					<Background
 						mask={effects.mask as any}
 						gradient={effects.gradient as any}

@@ -1,4 +1,5 @@
-const baseURL = 'dharmikgohil.in'
+// Canonical production domain. Old domain (dharmikgohil.in) 308-redirects here via next.config.mjs
+const baseURL = 'dharmikgohil.com'
 
 // Enable localization
 const i18n = false;
