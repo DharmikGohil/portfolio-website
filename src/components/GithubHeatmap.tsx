@@ -28,7 +28,7 @@ const GithubHeatmap: React.FC<GithubHeatmapProps> = ({ username: initialUsername
                 style={{ marginBottom: 'var(--static-space-24)' }}
             >
                 <Heading as="h2" variant="display-strong-xs" wrap="balance">
-                    Coding Activity
+                    Coding activity
                 </Heading>
                 <Flex
                     gap="8"
@@ -84,8 +84,7 @@ const GithubHeatmap: React.FC<GithubHeatmapProps> = ({ username: initialUsername
                     cellSize={12}
                     cellGap={4}
                     cellRadius={3}
-                    ambientEffect="twinkle"
-                    ambientIntensity={0.6}
+                    ambientEffect="none"
                     showAccount={false}
                     showLegend
                 />

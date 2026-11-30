@@ -61,7 +61,7 @@ export const skills: { category: string; items: Skill[] }[] = [
         items: [
             { name: "Cursor", icon: "/skills/cursor.svg" },
             { name: "Windsurf", icon: "/skills/windsurf.svg" },
-            { name: "Antigravity", icon: "/skills/google-antigravity.svg" },
+            { name: "Antigravity", icon: "/skills/google-antigravity.png" },
             { name: "Kiro", icon: "/skills/kiro.svg" },
             { name: "VS Code", icon: VscVscode },
             { name: "Postman", icon: SiPostman },

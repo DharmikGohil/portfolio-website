@@ -1,12 +1,13 @@
 import React from 'react';
 
-import { Heading, Flex, Text, Button, Avatar, RevealFx, Arrow } from '@/once-ui/components';
+import { Heading, Flex, Text, Button, Avatar, Arrow } from '@/once-ui/components';
 
 
 import { baseURL, routes, renderContent } from '@/app/resources';
 import { ContactForm } from '@/components';
 import { Posts } from '@/components/blog/Posts';
-import { Marquee, GithubHeatmap } from '@/components';
+import dynamic from 'next/dynamic';
+const GithubHeatmap = dynamic(() => import('@/components/GithubHeatmap'));
 import { skills } from '@/app/resources/skills';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
@@ -87,25 +88,23 @@ export default function Home(
 				<Flex
 					direction="column"
 					fillWidth maxWidth="s">
-					<RevealFx
-						translateY="2" fillWidth justifyContent="flex-start" paddingBottom="m">
+					<Flex fillWidth paddingBottom="m">
 						<Heading
 							as="h1"
 							wrap="balance"
 							variant="display-strong-l">
 							{home.headline}
 						</Heading>
-					</RevealFx>
-					<RevealFx
-						translateY="4" delay={0.1} fillWidth justifyContent="flex-start" paddingBottom="l">
+					</Flex>
+					<Flex fillWidth paddingBottom="l">
 						<Text
 							wrap="balance"
 							onBackground="neutral-weak"
-							variant="heading-default-xl">
+							variant="body-default-xl">
 							{home.subline}
 						</Text>
-					</RevealFx>
-					<RevealFx translateY={6} delay={0.2}>
+					</Flex>
+					<Flex>
 						<Flex fillWidth>
 							<Button
 								id="about"
@@ -127,72 +126,56 @@ export default function Home(
 								</Flex>
 							</Button>
 						</Flex>
-					</RevealFx>
+					</Flex>
 				</Flex>
 
 			</Flex>
 
 
-			{/* Skills & Technologies Showcase */}
-
-
-			{/* Skills & Technologies Grid */}
-			<RevealFx translateY={12} delay={0.5}>
-				<Flex fillWidth direction="column" gap="l" marginBottom="40">
-					<Heading as="h2" variant="display-strong-xs" wrap="balance" paddingX="l">Skills & Technologies</Heading>
-
-					<Flex fillWidth direction="column" gap="l">
-						{skills.map((category, index) => (
-							<Flex key={category.category} fillWidth direction="column" gap="16">
-								<Heading
-									as="h3"
-									variant="body-default-s"
-									onBackground="neutral-weak"
-									paddingX="l"
-									style={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}
-								>
-									{category.category}
-								</Heading>
-								<Marquee
-									direction={index % 2 === 0 ? 'left' : 'right'}
-									speed={index % 2 === 0 ? 30 : 40}
-								>
-									{category.items.map((skill) => (
-										<Flex
-											key={skill.name}
-											alignItems="center"
-											gap="12"
-											paddingX="16"
-											paddingY="12"
-											style={{
-												border: '1px solid var(--neutral-alpha-medium)',
-												borderRadius: 'var(--radius-l)',
-												background: 'linear-gradient(135deg, var(--neutral-alpha-weak) 0%, var(--neutral-alpha-medium) 100%)',
-												backdropFilter: 'blur(10px)',
-												transition: 'all 0.3s ease',
-												cursor: 'default'
-											}}
-										>
-											{typeof skill.icon === 'string' ? (
-												<img
-													src={skill.icon}
-													alt={skill.name}
-													width={24}
-													height={24}
-													style={{ objectFit: 'contain' }}
-												/>
-											) : (
-												<skill.icon size={24} />
-											)}
-											<Text variant="body-default-m" style={{ whiteSpace: 'nowrap' }}>{skill.name}</Text>
-										</Flex>
-									))}
-								</Marquee>
+			{/* Skills: static grid, no looping animation */}
+			<Flex fillWidth direction="column" gap="l" marginBottom="40">
+				<Heading as="h2" variant="display-strong-xs" wrap="balance">Skills and technologies</Heading>
+				<Flex fillWidth direction="column" gap="24">
+					{skills.map((category) => (
+						<Flex key={category.category} fillWidth direction="column" gap="12">
+							<Text as="h3" variant="body-default-s" onBackground="neutral-weak">
+								{category.category}
+							</Text>
+							<Flex fillWidth wrap gap="8">
+								{category.items.map((skill) => (
+									<Flex
+										key={skill.name}
+										alignItems="center"
+										gap="8"
+										paddingX="12"
+										paddingY="8"
+										style={{
+											border: '1px solid var(--neutral-alpha-weak)',
+											borderRadius: 'var(--radius-m)',
+											background: 'var(--neutral-alpha-weak)',
+										}}
+									>
+										{typeof skill.icon === 'string' ? (
+											<img
+												src={skill.icon}
+												alt=""
+												width={16}
+												height={16}
+												loading="lazy"
+												decoding="async"
+												style={{ objectFit: 'contain' }}
+											/>
+										) : (
+											<skill.icon size={16} />
+										)}
+										<Text variant="body-default-s">{skill.name}</Text>
+									</Flex>
+								))}
 							</Flex>
-						))}
-					</Flex>
+						</Flex>
+					))}
 				</Flex>
-			</RevealFx>
+			</Flex>
 
 			<GithubHeatmap username="dharmik-at" />
 

@@ -25,31 +25,22 @@ const protectedRoutes = {
 }
 
 const effects = {
-    mask: 'cursor',             // none | cursor | topLeft | topRight | bottomLeft | bottomRight
-    gradient: {
-        display: true,
-        opacity: 0.4            // Increased opacity for vibrancy
-    },
-    dots: {
-        display: true,
-        opacity: 0.4,           // Increased opacity for better texture
-        size: '24'              // Larger dots
-    },
-    lines: {
-        display: false,
-    },
+    mask: 'none',
+    gradient: { display: false, opacity: 0 },
+    dots: { display: true, opacity: 0.12, size: '24' },
+    lines: { display: false },
 }
 
 const style = {
     theme: 'dark',         // dark | light
     neutral: 'gray',         // sand | gray | slate
     brand: 'violet',       // Premium violet
-    accent: 'cyan',         // High contrast cyan
+    accent: 'violet',       // One accent, same as brand
     solid: 'contrast',     // color | contrast
-    solidStyle: 'plastic',      // plastic for depth
+    solidStyle: 'flat',         // quiet buttons, no gloss
     border: 'rounded',      // rounded for modern feel
     surface: 'translucent',  // filled | translucent
-    transition: 'all'           // all for smoother interactions
+    transition: 'micro'         // short feedback only
 }
 
 const display = {

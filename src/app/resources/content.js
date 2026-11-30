@@ -57,7 +57,7 @@ const home = {
     title: `${person.name} | AI Engineer`,
     description: `Dharmik Gohil, AI Engineer @AvestaLabs.ai. Building IngestIQ.ai, a production RAG platform with MCP-based multi-agent workflows. Specializing in GenAI applications, LLMOps, multi-agent systems, and RAG.`,
     headline: <>AI Engineer</>,
-    subline: <>I'm Dharmik, building <LinkPreview url="https://www.ingestiq.ai">IngestIQ.ai</LinkPreview>, a production RAG platform with MCP-based multi-agent workflows. AI Engineer @<LinkPreview url="https://avestalabs.ai">AvestaLabs.ai</LinkPreview> specializing in GenAI applications, LLMOps, multi-agent systems, and RAG. Passionate about building and evaluating intelligent systems that bridge data engineering and applied AI.</>
+    subline: <>I build <LinkPreview url="https://www.ingestiq.ai">IngestIQ.ai</LinkPreview>, a production RAG platform with MCP-based multi-agent workflows, and work on GenAI applications, LLMOps and evaluation at <LinkPreview url="https://avestalabs.ai">AvestaLabs.ai</LinkPreview></>
 }
 
 const about = {

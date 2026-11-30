@@ -3,7 +3,7 @@ import "@/once-ui/tokens/index.scss";
 
 import classNames from 'classnames';
 
-import { Footer, Header, RouteGuard, SiteCursorTrail, CustomCursor } from "@/components";
+import { Footer, Header, RouteGuard } from "@/components";
 import { baseURL, effects, style } from '@/app/resources'
 
 import localFont from 'next/font/local';
@@ -102,8 +102,6 @@ export default async function RootLayout({
 }: RootLayoutProps) {
 	unstable_setRequestLocale(locale);
 	const messages = await getMessages();
-	const t = await getTranslations({ locale });
-	const { person } = renderContent(t);
 	return (
 		<NextIntlClientProvider messages={messages}>
 			<Flex
@@ -130,8 +128,6 @@ export default async function RootLayout({
 						gradient={effects.gradient as any}
 						dots={effects.dots as any}
 						lines={effects.lines as any} />
-					<SiteCursorTrail />
-					<CustomCursor name={person.firstName} showLabel={false} />
 					<Flex
 						fillWidth
 						minHeight="16">
