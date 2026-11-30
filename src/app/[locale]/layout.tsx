@@ -148,7 +148,7 @@ export default async function RootLayout({
 					<Analytics />
 					{/* Swarm Cursors: Joel Califa's Swarm effect (califa.github.io/swarm-site), packaged by
 					    harshit403-pixel/reveal-cursors. Loads after everything else; runs only on click. */}
-					<Script src="/swarm-cursors.js" strategy="lazyOnload" data-trigger="button" data-position="bottom-right" data-label="Summon the bats" />
+					<Script src="/swarm-cursors.js" strategy="lazyOnload" data-trigger="button" data-position="bottom-right" data-label="Summon the bats" data-music="BdnkbXA_piI" data-music-title="Molossus · Hans Zimmer &amp; James Newton Howard · Batman Begins (WaterTower Music)" />
 				</Flex>
 			</Flex>
 		</NextIntlClientProvider>
