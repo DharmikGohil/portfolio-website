@@ -1,0 +1,34 @@
+---
+title: "x402-UPI: AI agents that pay for tools with UPI"
+publishedAt: "2025-09-13"
+summary: "A prototype of HTTP 402 Payment Required for AI agents in India: an MCP server charges per tool call, the agent pays through a UPI deeplink or QR, and a signed JWT receipt unlocks the result."
+image: "/images/projects/x402-upi/cover.jpg"
+images: ["/images/projects/x402-upi/cover.jpg"]
+github: "https://github.com/dharmik-at/x402-UPI"
+stack: ["TypeScript", "MCP", "Express", "JWT", "SQLite"]
+order: 8
+---
+
+## The idea
+
+HTTP has had a `402 Payment Required` status code since the 1990s and almost nothing uses it. If AI agents are going to call paid tools on their own, they need a machine-readable way to be asked for money, to pay, and to prove they paid. x402-UPI prototypes that flow on top of India's UPI.
+
+## How it works
+
+1. An agent calls a paid tool, over MCP or plain HTTP.
+2. The server answers `402` with a **payment challenge**: an id, the amount in INR, an expiry, a UPI deeplink (`upi://pay?...`), a QR code and a checkout URL.
+3. The payment completes (a mock payment provider simulates the bank side and calls back a webhook).
+4. The server issues an **RS256-signed JWT receipt** for that payment request.
+5. The agent retries with `Authorization: UPI-Receipt <jwt>` and gets the tool result.
+
+## What's in the code
+
+- **MCP server** (`@modelcontextprotocol/sdk`) with a priced tool registry (summary, translation, code generation) that returns a structured payment-required error an agent can act on.
+- **Agent client** that reads the challenge, pays, polls for status and retries with the receipt, with budget and spending tracking.
+- **Receipts and replay protection.** Receipts are signed with a generated key pair and checked on every call; a receipt can't be reused for another request.
+- **Express API** with payment status, receipt and webhook endpoints, plus admin views, backed by SQLite.
+- **A human flow** too: the same 402 challenge rendered as a QR code in a small web client.
+
+## Status
+
+A development prototype, and the repo says so: it uses a mock payment provider, and a production version needs a real PSP, webhook signature verification, managed keys and rate limiting.

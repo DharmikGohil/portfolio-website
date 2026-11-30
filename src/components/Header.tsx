@@ -80,7 +80,7 @@ export const Header = () => {
                             )}
                             { routes['/blog'] && (
                                 <ToggleButton
-                                    prefixIcon="book"
+                                    prefixIcon="pen"
                                     href={`/${params?.locale}/blog`}
                                     selected={pathname.startsWith('/blog')}>
                                     <Flex paddingX="2" hide="s">{blog.label}</Flex>
@@ -88,7 +88,7 @@ export const Header = () => {
                             )}
                             { routes['/helpful-stuff'] && (
                                 <ToggleButton
-                                    prefixIcon="book"
+                                    prefixIcon="toolbox"
                                     href={`/${params?.locale}/helpful-stuff`}
                                     selected={pathname.startsWith('/helpful-stuff')}>
                                     <Flex paddingX="2" hide="s">{helpfulStuff.label}</Flex>

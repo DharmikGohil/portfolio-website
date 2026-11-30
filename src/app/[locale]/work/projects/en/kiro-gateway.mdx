@@ -1,0 +1,30 @@
+---
+title: "Kiro Gateway: OpenAI- and Anthropic-compatible proxy for Kiro, deployed to the cloud"
+publishedAt: "2026-11-17"
+summary: "A proxy that serves Kiro's Claude models through the OpenAI Chat Completions and Anthropic Messages APIs, so Claude Code, Cursor, the OpenAI SDK and LangChain can use them. Built on jwadow/kiro-gateway; I made it run as a hosted service."
+image: "/images/projects/kiro-gateway/cover.jpg"
+images: ["/images/projects/kiro-gateway/cover.jpg"]
+github: "https://github.com/DharmikGohil/kiro-openai-gateway"
+live: "https://github.com/DharmikGohil/kiro-openai-gateway/blob/main/docs/API.md"
+liveLabel: "API reference"
+stack: ["Python", "FastAPI", "Render", "GitHub Actions"]
+order: 7
+---
+
+## What it is
+
+Kiro Gateway is a proxy for the Kiro API (Amazon Q Developer). It exposes two API formats on one server, OpenAI Chat Completions at `/v1/chat/completions` and Anthropic Messages at `/v1/messages`, so any OpenAI- or Anthropic-compatible tool can use the Claude models a Kiro plan includes: Claude Code, Cursor, Continue, Cline, the OpenAI SDK, LangChain and others.
+
+The gateway itself is the work of [@jwadow](https://github.com/jwadow) and its contributors ([jwadow/kiro-gateway](https://github.com/jwadow/kiro-gateway), AGPL-3.0). My fork takes it from a local tool to a hosted, documented service.
+
+## What I changed
+
+- **Cloud deployment.** Render deployment support and a startup script, plus a GitHub Actions keep-alive ping so the free instance stays warm.
+- **Credentials without files.** Inline JSON credentials from an environment variable, so the service runs on hosts where you can't mount a credentials file.
+- **MCP hardening.** `profileArn` validation and corrected API request headers for the MCP path.
+- **Model routing.** Model aliases such as `auto-kiro` are resolved before the request reaches Kiro, and the fallback model list is updated (Claude 5.x, GPT-5.6, Grok 4.7) with end-of-life models dropped.
+- **A full API reference** for the live deployment: authentication (Bearer or `x-api-key`), every endpoint, model checks, errors, and client examples in curl, Python and TypeScript.
+
+## Upstream features it builds on
+
+Multi-account support with failover, model discovery and pass-through, streaming with first-token retry, client thinking budgets for both APIs, MCP web-search tool emulation, a payload size guard, and Docker images.

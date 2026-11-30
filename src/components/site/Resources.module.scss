@@ -1,0 +1,225 @@
+// Helpful Stuff: top picks as cards, then a searchable, grouped library.
+
+.picks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    @media (max-width: 640px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.pick {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid var(--neutral-alpha-weak);
+    border-radius: 12px;
+    background: var(--neutral-alpha-weak);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-color: var(--neutral-alpha-strong);
+    }
+
+    &:hover .itemTitle {
+        color: var(--brand-on-background-weak);
+    }
+
+    // the first pick spans both columns
+    &:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+.pickHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.library {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: sticky;
+    top: 72px;
+    z-index: 2;
+    padding: 12px 0;
+    background: var(--page-background, var(--neutral-background-strong));
+    border-bottom: 1px solid var(--neutral-alpha-weak);
+}
+
+.search {
+    font: inherit;
+    font-size: 15px;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--neutral-alpha-medium);
+    background: var(--neutral-alpha-weak);
+    color: var(--neutral-on-background-strong);
+    outline: none;
+
+    &::placeholder {
+        color: var(--neutral-on-background-weak);
+    }
+
+    &:focus {
+        border-color: var(--brand-on-background-weak);
+    }
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    button {
+        font: inherit;
+        font-size: 13px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--neutral-alpha-weak);
+        background: transparent;
+        color: var(--neutral-on-background-weak);
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+        &:hover {
+            color: var(--neutral-on-background-strong);
+        }
+
+        &[aria-pressed='true'] {
+            background: var(--neutral-on-background-strong);
+            border-color: var(--neutral-on-background-strong);
+            color: var(--neutral-background-strong, #111);
+        }
+    }
+}
+
+.empty {
+    color: var(--neutral-on-background-weak);
+    margin: 0;
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.groupTitle {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--neutral-on-background-strong);
+
+    span {
+        margin-left: 6px;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--neutral-on-background-weak);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li + li {
+        border-top: 1px solid var(--neutral-alpha-weak);
+    }
+}
+
+.item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 14px 0;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover .itemTitle {
+        color: var(--brand-on-background-weak);
+    }
+}
+
+.itemMain {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.itemTitle {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--neutral-on-background-strong);
+    transition: color 0.15s ease;
+
+    span {
+        font-weight: 400;
+        color: var(--neutral-on-background-weak);
+    }
+}
+
+.itemBy {
+    font-size: 13px;
+    color: var(--neutral-on-background-weak);
+}
+
+.itemDesc {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--neutral-on-background-medium);
+}
+
+.type {
+    flex-shrink: 0;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--neutral-alpha-weak);
+    color: var(--neutral-on-background-weak);
+    font-family: var(--font-code), ui-monospace, monospace;
+
+    &[data-type='Course'] {
+        color: #8b5cf6;
+        border-color: rgba(139, 92, 246, 0.35);
+    }
+    &[data-type='Guide'],
+    &[data-type='Docs'] {
+        color: #3ecf8e;
+        border-color: rgba(62, 207, 142, 0.35);
+    }
+    &[data-type='Book'],
+    &[data-type='Paper'] {
+        color: #f5a524;
+        border-color: rgba(245, 165, 36, 0.35);
+    }
+    &[data-type='Tool'],
+    &[data-type='Repo'] {
+        color: #38bdf8;
+        border-color: rgba(56, 189, 248, 0.35);
+    }
+}

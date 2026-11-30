@@ -26,7 +26,9 @@ import {
 	PiUserCircleDuotone,
 	PiGridFourDuotone,
 	PiBookBookmarkDuotone,
-	PiImageDuotone
+	PiImageDuotone,
+	PiPenNibDuotone,
+	PiToolboxDuotone
 } from "react-icons/pi";
 
 import {
@@ -69,6 +71,8 @@ export const iconLibrary: Record<string, IconType> = {
 	person: PiUserCircleDuotone,
 	grid: PiGridFourDuotone,
 	book: PiBookBookmarkDuotone,
+	pen: PiPenNibDuotone,
+	toolbox: PiToolboxDuotone,
 	close: HiMiniXMark,
 	openLink: HiOutlineLink,
 	calendar: HiCalendarDays,

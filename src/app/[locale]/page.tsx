@@ -139,7 +139,7 @@ export default function Home(
 
 			{routes['/blog'] && (
 				<Section title="Writing" id="writing" action={{ href: `/${locale}/blog`, label: 'All posts' }}>
-					<PostList posts={posts.slice(0, 3)} locale={locale} showSummary={false} />
+					<PostList posts={posts} locale={locale} limit={3} showSummary={false} />
 				</Section>
 			)}
 

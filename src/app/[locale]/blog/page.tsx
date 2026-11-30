@@ -70,9 +70,12 @@ export default function Blog(
 			/>
 			<header>
 				<h1 className={styles.pageTitle}>Writing</h1>
-				<p className={styles.pageLead}>Notes on GenAI systems, backend architecture and the things I wish I had read sooner.</p>
+				<p className={styles.pageLead}>
+					Notes from building RAG and agent systems, plus system design and Python for AI engineers. Also on{' '}
+					<a className={styles.link} href="https://medium.com/@dharmikgohil" target="_blank" rel="noreferrer">Medium</a>.
+				</p>
 			</header>
-			<PostList posts={posts} locale={locale} />
+			<PostList posts={posts} locale={locale} featured />
 		</div>
 	);
 }

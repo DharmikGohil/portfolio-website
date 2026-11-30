@@ -1,128 +1,63 @@
 import React from 'react';
-import { Flex, Heading, Text, Tag, Icon } from '@/once-ui/components';
-import styles from './HelpfulStuff.module.scss';
+import { unstable_setRequestLocale } from 'next-intl/server';
+import { baseURL } from '@/app/resources';
+import { resources, resourceCategories } from '@/app/resources/helpful';
+import ResourceLibrary from '@/components/site/ResourceLibrary';
+import site from '@/components/site/Site.module.scss';
+import styles from '@/components/site/Resources.module.scss';
 
-const categories = [
-  {
-    title: 'Books',
-    icon: 'book' as const,
-    resources: [
-      {
-        title: "Designing Data-Intensive Applications (PDF)",
-        type: "Book",
-        description: "A must-read book for anyone interested in building scalable, reliable, and maintainable systems. Covers data modeling, storage, distributed systems, and more.",
-        link: "https://github.com/letthedataconfess/Data-Engineering-Books/blob/main/Book-2Designing-data-intensive-applications.pdf",
-      },
-    ],
-  },
-  {
-    title: 'Blog Posts',
-    icon: 'openLink' as const,
-    resources: [
-      {
-        title: "Getting Started with CI/CD: An Introductory Guide to GitHub Actions for New Developers",
-        type: "Blog Post",
-        description: "A beginner-friendly guide to setting up CI/CD pipelines using GitHub Actions.",
-        link: "https://medium.com/@shivambhadani_/getting-started-with-ci-cd-an-introductory-guide-to-github-actions-for-new-developers-f216d87f4dab",
-      },
-      {
-        title: "Introduction to RPC in Go: Building RPC Client and Server with Golang",
-        type: "Blog Post",
-        description: "Learn the basics of Remote Procedure Calls (RPC) in Go, with hands-on examples for building clients and servers.",
-        link: "https://medium.com/@shivambhadani_/introduction-to-rpc-in-go-building-rpc-client-and-server-with-golang-5794675e9a12",
-      },
-      {
-        title: "AWS Part 1: Introduction to Cloud and EC2",
-        type: "Blog Post",
-        description: "An introduction to cloud computing and Amazon EC2 for beginners.",
-        link: "https://medium.com/@shivambhadani_/aws-part-1-introduction-to-cloud-and-ec2-f06cdc80a1fc",
-      },
-      {
-        title: "AWS Part 2: A Beginner's Guide to Understanding AWS EBS Volumes",
-        type: "Blog Post",
-        description: "A simple guide to understanding and using AWS EBS Volumes.",
-        link: "https://medium.com/@shivambhadani_/aws-part-2-a-beginners-guide-to-understanding-aws-ebs-volumes-a6f87b1140c8",
-      },
-      {
-        title: "AWS Part 3: Horizontal Scaling and Load Balancer",
-        type: "Blog Post",
-        description: "Learn about horizontal scaling and how to use load balancers in AWS.",
-        link: "https://medium.com/@shivambhadani_/aws-part-3-horizontal-scaling-and-load-balancer-223d005ef11e",
-      },
-      {
-        title: "AWS Part 4: Step-by-Step Guide to Create Your First AWS Auto Scaling Group",
-        type: "Blog Post",
-        description: "A practical, step-by-step guide to setting up your first AWS Auto Scaling Group.",
-        link: "https://medium.com/@shivambhadani_/aws-part-4-step-by-step-guide-to-create-your-first-aws-auto-scaling-group-826c1effc0ec",
-      },
-      {
-        title: "AWS Part 5: Learn Complete AWS VPC in Just One Article",
-        type: "Blog Post",
-        description: "A comprehensive article to understand AWS VPC concepts easily.",
-        link: "https://medium.com/@shivambhadani_/aws-part-5-learn-complete-aws-vpc-in-just-one-article-5ffe34888a5c",
-      },
-    ],
-  },
-  {
-    title: 'Playlists',
-    icon: 'spotify' as const,
-    resources: [
-      {
-        title: "locked in",
-        type: "Spotify",
-        description: "A cinematic and inspiring playlist curated by Amrit. Features tracks from Hans Zimmer, Ludwig Göransson, Trent Reznor, and more. Perfect for deep work or creative sessions.",
-        link: "https://open.spotify.com/playlist/7qAqw0o2NXjiNpa5k4WcqE?nd=1&dlsi=744a513071d840cf",
-        credit: "by @amritwt"
-      },
-    ],
-  },
-];
+const title = 'Helpful Stuff';
+const description =
+    'The guides, courses, papers and tools I keep coming back to as an AI engineer: agents, RAG, evals, ML foundations and system design.';
 
-export default function HelpfulStuffPage() {
-  return (
-    <Flex fillWidth maxWidth="m" direction="column">
-      <Heading marginBottom="l" variant="display-strong-s">
-        Helpful Stuff
-      </Heading>
-      <Flex direction="column" gap="xl" fillWidth>
-        {categories.map((cat, catIdx) => (
-          <Flex key={catIdx} direction="column" gap="m" fillWidth>
-            <Heading as="h2" variant="display-strong-xs">
-              {cat.title}
-            </Heading>
-            <Flex direction="column" gap="m" fillWidth>
-              {cat.resources.map((res, idx) => (
-                <a
-                  key={idx}
-                  href={res.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.cardLink}>
-                  <Flex
-                    direction="column"
-                    gap="8"
-                    className={styles.resourceCard}>
-                    <Flex justifyContent="space-between" alignItems="flex-start" gap="m">
-                      <Flex direction="column" gap="4" style={{ flex: 1 }}>
-                        <Text variant="heading-strong-m">{res.title}</Text>
-                        <Text variant="body-default-s" onBackground="neutral-weak">
-                          {res.description}
-                        </Text>
-                      </Flex>
-                      <Tag size="s">{res.type}</Tag>
-                    </Flex>
-                    {'credit' in res && res.credit && (
-                      <Text variant="body-default-s" onBackground="neutral-weak">
-                        {res.credit}
-                      </Text>
-                    )}
-                  </Flex>
-                </a>
-              ))}
-            </Flex>
-          </Flex>
-        ))}
-      </Flex>
-    </Flex>
-  );
+export function generateMetadata({ params: { locale } }: { params: { locale: string } }) {
+    const ogImage = `https://${baseURL}/og?title=${encodeURIComponent(title)}`;
+    return {
+        title,
+        description,
+        alternates: { canonical: `https://${baseURL}/helpful-stuff` },
+        openGraph: { title, description, type: 'website', url: `https://${baseURL}/${locale}/helpful-stuff`, images: [{ url: ogImage }] },
+        twitter: { card: 'summary_large_image', title, description, images: [ogImage] },
+    };
+}
+
+export default function HelpfulStuffPage({ params: { locale } }: { params: { locale: string } }) {
+    unstable_setRequestLocale(locale);
+    const picks = resources.filter((r) => r.pick);
+    const library = resources.filter((r) => !r.pick);
+    const categories = resourceCategories.filter((c) => library.some((r) => r.category === c));
+
+    return (
+        <div className={site.column} style={{ gap: 48 }}>
+            <header>
+                <h1 className={site.pageTitle}>Helpful Stuff</h1>
+                <p className={site.pageLead}>
+                    The reading, courses and tools I keep coming back to as an AI engineer. {resources.length} links, each one
+                    checked by hand.
+                </p>
+            </header>
+
+            <section className={site.section}>
+                <div className={site.sectionHead}>
+                    <h2 className={site.sectionTitle}>Start here</h2>
+                </div>
+                <div className={styles.picks}>
+                    {picks.map((r) => (
+                        <a key={r.link} href={r.link} target="_blank" rel="noreferrer" className={styles.pick}>
+                            <span className={styles.pickHead}>
+                                <span className={styles.itemTitle}>
+                                    {r.title} <span aria-hidden>↗</span>
+                                </span>
+                                <span className={styles.type} data-type={r.type}>{r.type}</span>
+                            </span>
+                            <span className={styles.itemBy}>{r.by}</span>
+                            <span className={styles.itemDesc}>{r.description}</span>
+                        </a>
+                    ))}
+                </div>
+            </section>
+
+            <ResourceLibrary resources={library} categories={categories} />
+        </div>
+    );
 }
