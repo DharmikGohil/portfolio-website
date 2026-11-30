@@ -28,17 +28,6 @@ export function Section({
     );
 }
 
-type Experience = {
-    company: string;
-    companyUrl?: string;
-    logo?: string;
-    timeframe: string;
-    role: string;
-    type?: string;
-    achievements?: React.ReactNode[];
-    techStack?: string[];
-};
-
 /** Square logo tile; falls back to the first letter when there is no logo. */
 export function Tile({ name, logo }: { name: string; logo?: string }) {
     return (
@@ -53,66 +42,6 @@ function Chevron() {
         <svg className={styles.chevron} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
             <path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-    );
-}
-
-/** Compact experience rows. With `expandable`, each row opens to show highlights. */
-export function ExperienceList({ items, expandable = false }: { items: Experience[]; expandable?: boolean }) {
-    return (
-        <div className={styles.list}>
-            {items.map((e, i) => {
-                const head = (
-                    <>
-                        <Tile name={e.company} logo={e.logo} />
-                        <span className={styles.rowMain}>
-                            <span className={styles.rowTitle}>{e.company}</span>
-                            <span className={styles.rowSub}>
-                                {e.role}
-                                {e.type ? ` · ${e.type}` : ''}
-                            </span>
-                            <span className={`${styles.rowMetaInline} ${styles.mono}`}>{e.timeframe}</span>
-                        </span>
-                        <span className={`${styles.rowMeta} ${styles.mono}`}>{e.timeframe}</span>
-                    </>
-                );
-                if (!expandable) {
-                    return (
-                        <div key={`${e.company}-${i}`} className={styles.row}>
-                            {head}
-                        </div>
-                    );
-                }
-                return (
-                    <details key={`${e.company}-${i}`} className={styles.details}>
-                        <summary className={styles.row}>
-                            {head}
-                            <Chevron />
-                        </summary>
-                        <div className={styles.detailsBody}>
-                            {e.achievements && e.achievements.length > 0 && (
-                                <ul>
-                                    {e.achievements.map((a, j) => (
-                                        <li key={j}>{a}</li>
-                                    ))}
-                                </ul>
-                            )}
-                            {e.techStack && e.techStack.length > 0 && (
-                                <div className={styles.chips}>
-                                    {e.techStack.map((t) => (
-                                        <span key={t} className={styles.chip}>{t}</span>
-                                    ))}
-                                </div>
-                            )}
-                            {e.companyUrl && (
-                                <a className={`${styles.link} ${styles.rowSub}`} href={e.companyUrl} target="_blank" rel="noreferrer">
-                                    {e.companyUrl.replace(/^https?:\/\//, '')}
-                                </a>
-                            )}
-                        </div>
-                    </details>
-                );
-            })}
-        </div>
     );
 }
 

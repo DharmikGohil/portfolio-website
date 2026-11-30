@@ -12,7 +12,7 @@ const i18nOptions = {
 
 const routes = {
     '/': true,
-    '/about': true,
+    '/about': false, // merged into the home page; /about redirects there
     '/work': true,
     '/blog': true,
     '/helpful-stuff': true,

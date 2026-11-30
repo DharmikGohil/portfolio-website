@@ -19,12 +19,18 @@ const nextConfig = {
     poweredByHeader: false,
     async redirects() {
         // Send the legacy .in domain (apex + www) to https://www.dharmikgohil.com, keeping path and query.
-        return ['dharmikgohil.in', 'www.dharmikgohil.in'].map((host) => ({
+        const legacy = ['dharmikgohil.in', 'www.dharmikgohil.in'].map((host) => ({
             source: '/:path*',
             has: [{ type: 'host', value: host }],
             destination: 'https://www.dharmikgohil.com/:path*',
             permanent: true,
         }));
+        // The about page is now part of the home page.
+        const about = [
+            { source: '/about', destination: '/', permanent: true },
+            { source: '/:locale(en)/about', destination: '/:locale', permanent: true },
+        ];
+        return [...legacy, ...about];
     },
     eslint: {
         ignoreDuringBuilds: true,
