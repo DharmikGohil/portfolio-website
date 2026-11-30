@@ -1,14 +1,16 @@
 import React from 'react';
 
-import { Heading, Flex, Text, Button, Avatar, Arrow } from '@/once-ui/components';
+import Link from 'next/link';
 
 
 import { baseURL, routes, renderContent } from '@/app/resources';
 import { ContactForm } from '@/components';
-import { Posts } from '@/components/blog/Posts';
 import dynamic from 'next/dynamic';
-const GithubHeatmap = dynamic(() => import('@/components/GithubHeatmap'));
-import { skills } from '@/app/resources/skills';
+import { getPosts } from '@/app/utils/utils';
+import { Section, ExperienceList, ProjectList, PostList } from '@/components/site/Blocks';
+import { StackMarquee } from '@/components/site/StackMarquee';
+import styles from '@/components/site/Site.module.scss';
+const CodingActivity = dynamic(() => import('@/components/site/CodingActivity'));
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
 
@@ -53,11 +55,12 @@ export default function Home(
 ) {
 	unstable_setRequestLocale(locale);
 	const t = useTranslations();
-	const { home, about, person, contact } = renderContent(t);
+	const { home, about, person, contact, social } = renderContent(t);
+	const projects = getPosts(['src', 'app', '[locale]', 'work', 'projects', locale]);
+	const posts = getPosts(['src', 'app', '[locale]', 'blog', 'posts', locale]);
+
 	return (
-		<Flex
-			maxWidth="m" fillWidth gap="xl"
-			direction="column" alignItems="center">
+		<div className={styles.column}>
 			<script
 				type="application/ld+json"
 				suppressHydrationWarning
@@ -68,146 +71,63 @@ export default function Home(
 						name: home.title,
 						description: home.description,
 						url: `https://${baseURL}`,
-						image: `${baseURL}/og?title=${encodeURIComponent(home.title)}`,
+						image: `https://${baseURL}/og?title=${encodeURIComponent(home.title)}`,
 						publisher: {
 							'@type': 'Person',
 							name: person.name,
-							image: {
-								'@type': 'ImageObject',
-								url: `${baseURL}${person.avatar}`,
-							},
+							image: { '@type': 'ImageObject', url: `https://${baseURL}${person.avatar}` },
 						},
 					}),
 				}}
 			/>
 
-			<Flex
-				fillWidth
-				direction="column"
-				paddingY="xl" gap="l">
-				<Flex
-					direction="column"
-					fillWidth maxWidth="s">
-					<Flex fillWidth paddingBottom="m">
-						<Heading
-							as="h1"
-							wrap="balance"
-							variant="display-strong-l">
-							{home.headline}
-						</Heading>
-					</Flex>
-					<Flex fillWidth paddingBottom="l">
-						<Text
-							wrap="balance"
-							onBackground="neutral-weak"
-							variant="body-default-xl">
-							{home.subline}
-						</Text>
-					</Flex>
-					<Flex>
-						<Flex fillWidth>
-							<Button
-								id="about"
-								data-border="rounded"
-								href={`/${locale}/about`}
-								variant="tertiary"
-								size="m">
-								<Flex
-									gap="8"
-									alignItems="center">
-									{about.avatar.display && (
-										<Avatar
-											style={{ marginLeft: '-0.75rem', marginRight: '0.25rem' }}
-											src={person.avatar}
-											size="m" />
-									)}
-									{t("about.title")}
-									<Arrow trigger="#about" />
-								</Flex>
-							</Button>
-						</Flex>
-					</Flex>
-				</Flex>
-
-			</Flex>
-
-
-			{/* Skills: static grid, no looping animation */}
-			<Flex fillWidth direction="column" gap="l" marginBottom="40">
-				<Heading as="h2" variant="display-strong-xs" wrap="balance">Skills and technologies</Heading>
-				<Flex fillWidth direction="column" gap="24">
-					{skills.map((category) => (
-						<Flex key={category.category} fillWidth direction="column" gap="12">
-							<Text as="h3" variant="body-default-s" onBackground="neutral-weak">
-								{category.category}
-							</Text>
-							<Flex fillWidth wrap gap="8">
-								{category.items.map((skill) => (
-									<Flex
-										key={skill.name}
-										alignItems="center"
-										gap="8"
-										paddingX="12"
-										paddingY="8"
-										style={{
-											border: '1px solid var(--neutral-alpha-weak)',
-											borderRadius: 'var(--radius-m)',
-											background: 'var(--neutral-alpha-weak)',
-										}}
-									>
-										{typeof skill.icon === 'string' ? (
-											<img
-												src={skill.icon}
-												alt=""
-												width={16}
-												height={16}
-												loading="lazy"
-												decoding="async"
-												style={{ objectFit: 'contain' }}
-											/>
-										) : (
-											<skill.icon size={16} />
-										)}
-										<Text variant="body-default-s">{skill.name}</Text>
-									</Flex>
-								))}
-							</Flex>
-						</Flex>
+			<header className={styles.intro}>
+				<div className={styles.introTop}>
+					<img className={styles.avatar} src={person.avatar} alt="" width={64} height={64} />
+					<div>
+						<p className={styles.name}>{person.name}</p>
+						<span className={styles.status}>
+							<span className={styles.dot} aria-hidden />
+							AI Engineer at AvestaLabs.ai · {person.location}
+						</span>
+					</div>
+				</div>
+				<h1 className={styles.headline}>I build production RAG and multi-agent systems, and the evals that keep them honest</h1>
+				<ul className={styles.lines}>
+					<li>Right now I&apos;m building <a className={styles.link} href="https://www.ingestiq.ai" target="_blank" rel="noreferrer">IngestIQ.ai</a>, a RAG platform that turns messy documents into something agents can retrieve from, using MCP-based workflows.</li>
+					<li>Most of my week goes into the unglamorous part: evaluation with LLM-as-a-Judge, synthetic conversations with DSPy, and pipelines that refine agents from their own failures.</li>
+					<li>Before AI, I built serverless ETL and search on AWS. I <Link className={styles.link} href={`/${locale}/blog`}>write</Link> about what I learn along the way.</li>
+				</ul>
+				<div className={styles.socials}>
+					{social.filter((s: any) => s.link).map((s: any) => (
+						<a key={s.name} className={styles.link} href={s.link} target="_blank" rel="noreferrer">{s.name}</a>
 					))}
-				</Flex>
-			</Flex>
+				</div>
+			</header>
 
-			<GithubHeatmap username="dharmik-at" />
+			<Section title="Experience" action={{ href: `/${locale}/about`, label: 'About' }}>
+				<ExperienceList items={about.work.experiences} />
+			</Section>
 
-			{/* Technical Blog Posts Section */}
-			{/* <RevealFx translateY={12} delay={0.5}>
-				<Flex fillWidth direction="column" gap="m" paddingX="l" marginBottom="40">
-					<Heading as="h2" variant="display-strong-xs" wrap="balance">Technical Blog Posts</Heading>
-					<Posts range={[1,2]} columns="2" locale={locale}/>
-				</Flex>
-			</RevealFx> */}
+			<Section title="Work" action={{ href: `/${locale}/work`, label: 'All projects' }}>
+				<ProjectList projects={projects} locale={locale} />
+			</Section>
+
+			<Section title="Stack">
+				<StackMarquee />
+			</Section>
+
+			<Section title="Coding activity">
+				<CodingActivity />
+			</Section>
+
 			{routes['/blog'] && (
-				<Flex
-					fillWidth gap="24"
-					mobileDirection="column">
-					<Flex flex={1} paddingLeft="l">
-						<Heading
-							as="h2"
-							variant="display-strong-xs"
-							wrap="balance">
-							Latest from the blog
-						</Heading>
-					</Flex>
-					<Flex
-						flex={3} paddingX="20">
-						<Posts range={[1, 2]} columns="2" locale={locale} />
-					</Flex>
-				</Flex>
+				<Section title="Writing" action={{ href: `/${locale}/blog`, label: 'All posts' }}>
+					<PostList posts={posts.slice(0, 3)} locale={locale} showSummary={false} />
+				</Section>
 			)}
 
-			{contact.display &&
-				<ContactForm contact={contact} />
-			}
-		</Flex>
+			{contact.display && <ContactForm contact={contact} />}
+		</div>
 	);
 }

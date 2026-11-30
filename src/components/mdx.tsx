@@ -62,22 +62,15 @@ function CustomLink({ href, children, ...props }: CustomLinkProps) {
     );
 }
 
-function createImage({ alt, src, ...props }: SmartImageProps & { src: string }) {
-    if (!src) {
-        console.error("SmartImage requires a valid 'src' property.");
-        return null;
-    }
-
+function createImage({ alt, src }: SmartImageProps & { src: string }) {
+    if (!src) return null;
+    // Natural aspect ratio so diagrams are never cropped.
     return (
-        <SmartImage
-            className="my-20"
-            enlarge
-            radius="m"
-            aspectRatio="16 / 9"
-            alt={alt}
-            src={src}
-            {...props}/>
-        )
+        <figure className="article-figure">
+            <img src={src} alt={alt || ''} loading="lazy" decoding="async" />
+            {alt && <figcaption>{alt}</figcaption>}
+        </figure>
+    );
 }
 
 function slugify(str: string): string {
@@ -96,7 +89,7 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
     const slug = slugify(children as string);
         return (
             <HeadingLink
-                style={{marginTop: 'var(--static-space-24)', marginBottom: 'var(--static-space-12)'}}
+                style={{marginTop: 'var(--static-space-32)', marginBottom: 'var(--static-space-12)'}}
                 level={level}
                 id={slug}
                 {...props}>
@@ -111,15 +104,7 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
 }
 
 function createParagraph({ children }: TextProps) {
-    return (
-        <Text style={{lineHeight: '150%'}}
-            variant="body-default-m"
-            onBackground="neutral-medium"
-            marginTop="8"
-            marginBottom="12">
-            {children}
-        </Text>
-    );
+    return <p className="article-p">{children}</p>;
 };
 
 const components = {

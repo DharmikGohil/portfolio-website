@@ -6,8 +6,7 @@ import classNames from 'classnames';
 import { Footer, Header, RouteGuard } from "@/components";
 import { baseURL, effects, style } from '@/app/resources'
 
-import localFont from 'next/font/local';
-import { Source_Code_Pro } from 'next/font/google';
+import { Inter, Source_Code_Pro } from 'next/font/google';
 
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, unstable_setRequestLocale } from 'next-intl/server';
@@ -59,12 +58,11 @@ export async function generateMetadata(
 	}
 };
 
-// Load Inter from the bundled font file so it never depends on fetching
-// Google Fonts at build time (which, if it fails, drops the whole site to a
-// serif fallback).
-const primary = localFont({
-	src: '../../../public/fonts/Inter.ttf',
+// Variable Inter (100-900). public/fonts/Inter.ttf is the Bold cut (kept for the OG image),
+// which made every weight on the site render bold.
+const primary = Inter({
 	variable: '--font-primary',
+	subsets: ['latin'],
 	display: 'swap',
 })
 

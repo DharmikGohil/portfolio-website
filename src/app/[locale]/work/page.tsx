@@ -1,6 +1,6 @@
 import { getPosts } from '@/app/utils/utils';
-import { Flex, Heading } from '@/once-ui/components';
-import { Projects } from '@/components/work/Projects';
+import { ProjectList } from '@/components/site/Blocks';
+import styles from '@/components/site/Site.module.scss';
 import { baseURL, renderContent } from '@/app/resources';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
@@ -53,9 +53,7 @@ export default function Work(
     const { person, work } = renderContent(t);
 
     return (
-        <Flex
-            fillWidth maxWidth="m"
-            direction="column">
+        <div className={styles.column} style={{ gap: 40 }}>
             <script
                 type="application/ld+json"
                 suppressHydrationWarning
@@ -81,14 +79,11 @@ export default function Work(
                     }),
                 }}
             />
-            <Heading
-                as="h1"
-                variant="display-strong-s"
-                marginBottom="l"
-                paddingX="l">
-                Projects
-            </Heading>
-            <Projects locale={locale} />
-        </Flex>
+            <header>
+                <h1 className={styles.pageTitle}>Projects</h1>
+                <p className={styles.pageLead}>Things I&apos;ve built, from production RAG infrastructure to hackathon weekends.</p>
+            </header>
+            <ProjectList projects={allProjects} locale={locale} />
+        </div>
     );
 }

@@ -35,3 +35,9 @@
         transform: translateX(-50%);
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .marqueeContent {
+        animation: none;
+    }
+}

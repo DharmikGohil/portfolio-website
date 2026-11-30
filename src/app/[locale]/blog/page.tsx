@@ -1,6 +1,6 @@
-import { Flex, Heading } from '@/once-ui/components';
-import { ContactForm } from '@/components';
-import { Posts } from '@/components/blog/Posts';
+import { getPosts } from '@/app/utils/utils';
+import { PostList } from '@/components/site/Blocks';
+import styles from '@/components/site/Site.module.scss';
 import { baseURL, renderContent } from '@/app/resources'
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
@@ -49,11 +49,10 @@ export default function Blog(
 	unstable_setRequestLocale(locale);
 
 	const t = useTranslations();
-	const { person, blog, contact } = renderContent(t);
+	const { person, blog } = renderContent(t);
+	const posts = getPosts(['src', 'app', '[locale]', 'blog', 'posts', locale]);
 	return (
-		<Flex
-			fillWidth maxWidth="s"
-			direction="column">
+		<div className={styles.column} style={{ gap: 40 }}>
 			<script
 				type="application/ld+json"
 				suppressHydrationWarning
@@ -64,32 +63,16 @@ export default function Blog(
 						headline: blog.title,
 						description: blog.description,
 						url: `https://${baseURL}/blog`,
-						image: `${baseURL}/og?title=${encodeURIComponent(blog.title)}`,
-						author: {
-							'@type': 'Person',
-							name: person.name,
-							image: {
-								'@type': 'ImageObject',
-								url: `${baseURL}${person.avatar}`,
-							},
-						},
+						image: `https://${baseURL}/og?title=${encodeURIComponent(blog.title)}`,
+						author: { '@type': 'Person', name: person.name },
 					}),
 				}}
 			/>
-			<Heading
-				as="h1"
-				marginBottom="l"
-				variant="display-strong-s">
-				{blog.title}
-			</Heading>
-			<Flex
-				fillWidth flex={1} direction="column">
-				<Posts range={[1, 3]} locale={locale} thumbnail />
-				<Posts range={[4]} columns="2" locale={locale} />
-			</Flex>
-			{contact.display && (
-				<ContactForm contact={contact} />
-			)}
-		</Flex>
+			<header>
+				<h1 className={styles.pageTitle}>Writing</h1>
+				<p className={styles.pageLead}>Notes on GenAI systems, backend architecture and the things I wish I had read sooner.</p>
+			</header>
+			<PostList posts={posts} locale={locale} />
+		</div>
 	);
 }

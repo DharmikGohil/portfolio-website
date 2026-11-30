@@ -1,46 +1,44 @@
 ---
-title: "The Complete Guide to Building the Cognis Chatbot: From Beginner to Advanced"
+title: "Building the Cognis chatbot"
 publishedAt: "2025-06-15"
-description: "A step-by-step, in-depth walkthrough of building the Cognis Chatbot project, covering everything from setup to deployment, with visuals and code examples."
+summary: "A walkthrough of building the Cognis chatbot, from project setup and the chat UI to the API layer and deployment, with diagrams and code examples."
 ---
 
-# The Complete Guide to Building the Cognis Chatbot: From Beginner to Advanced
-
-Welcome! In this guide, I’ll walk you through the entire process of building the **Cognis Chatbot**—from the absolute basics to advanced features. Whether you’re a beginner or looking to deepen your skills, this post will help you understand every step, with clear explanations, visuals, and code snippets.
+This post walks through how I built the Cognis chatbot: project setup, the chat UI, the API layer, optional AI integration and deployment. It is aimed at developers with basic React and Next.js experience who want a working starting point for their own chatbot.
 
 ---
 
-## 🧠 What is the Cognis Chatbot?
+## What is the Cognis chatbot?
 
-The Cognis Chatbot is an intelligent assistant designed to help users interact with information in a conversational way. It can answer questions, provide recommendations, and automate tasks—all through a simple chat interface.
+The Cognis chatbot is an assistant that lets users interact with information conversationally. It can answer questions, provide recommendations and automate tasks through a simple chat interface.
 
-**Key Features:**
+**Key features:**
 - Real-time chat interface
-- Intelligent responses (AI-powered or rule-based)
+- AI-powered or rule-based responses
 - User-friendly UI
 - Scalable backend
 - Visual admin and agent flows
 
 ---
 
-## 🏗️ Project Overview
+## Project overview
 
-**Tech Stack:**
+**Tech stack:**
 - **Frontend:** Next.js, React, SCSS Modules
 - **Backend:** Node.js/Express (or API routes in Next.js)
-- **AI/Logic:** (e.g., OpenAI API, custom logic)
+- **AI/logic:** (e.g., OpenAI API, custom logic)
 - **Deployment:** Vercel/Netlify
 
-**Architecture Diagram:**
+**Architecture diagram:**
 
 ![Admin Flow](/images/projects/cognis-rag-2-sql/admin-flow.png)
 
 ---
 
-## 🚀 Getting Started
+## Getting started
 
 ### 1. Prerequisites
-- Node.js & npm installed
+- Node.js and npm installed
 - Basic knowledge of React/Next.js
 
 ### 2. Setup
@@ -56,7 +54,7 @@ npm install
 npm run dev
 ```
 
-### 3. Project Structure
+### 3. Project structure
 ```
 ├── src/
 │   ├── components/         # Reusable UI components
@@ -71,11 +69,11 @@ npm run dev
 
 ---
 
-## 💬 Building the Chatbot UI
+## Building the chatbot UI
 
-The chat interface is the heart of the project. Here’s how you can build it:
+The chat interface is the core of the project.
 
-### 1. Chat Input & Message List
+### 1. Chat input and message list
 Create a `Chat` component that manages user input and displays messages.
 
 ```jsx
@@ -119,7 +117,7 @@ export default function Chat() {
 }
 ```
 
-### 2. Styling the Chat
+### 2. Styling the chat
 Use SCSS modules for styling:
 ```scss
 // src/components/Chat.module.scss
@@ -130,11 +128,11 @@ Use SCSS modules for styling:
 
 ---
 
-## 🔗 Backend/API Integration
+## Backend and API integration
 
 The backend processes messages and generates responses.
 
-### 1. API Route Example (Next.js)
+### 1. API route example (Next.js)
 ```js
 // src/pages/api/chat.js
 export default async function handler(req, res) {
@@ -144,8 +142,8 @@ export default async function handler(req, res) {
 }
 ```
 
-### 2. Connecting to AI (Optional)
-If you want to use OpenAI:
+### 2. Connecting to AI (optional)
+To use OpenAI instead of the echo logic:
 ```js
 // ... inside handler
 const openaiRes = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -165,55 +163,55 @@ res.status(200).json({ reply: openaiData.choices[0].message.content });
 
 ---
 
-## 🧩 Advanced Features
+## Advanced features
 
-### 1. Admin & Agent Flows
-Visualize how admins and agents interact with the system:
+### 1. Admin and agent flows
+This diagram shows how admins and agents interact with the system:
 
 ![Agent Flow](/images/projects/cognis-rag-2-sql/agent-flow.png)
 
-### 2. Authentication (Optional)
+### 2. Authentication (optional)
 Add user authentication for personalized experiences.
 
-### 3. Storing Chat History
+### 3. Storing chat history
 Save messages to a database (MongoDB, PostgreSQL, etc.) for analytics or user history.
 
 ---
 
-## 🚢 Deployment
+## Deployment
 
 ### 1. Deploying to Vercel
 - Push your code to GitHub
 - Connect your repo to [Vercel](https://vercel.com/)
 - Set environment variables (e.g., `OPENAI_API_KEY`)
-- Deploy!
+- Deploy
 
-### 2. Environment Variables
-Add secrets in your Vercel/Netlify dashboard for API keys.
-
----
-
-## 🖼️ Visual Examples
-
-- **Admin Flow:** ![Admin Flow](/images/projects/cognis-rag-2-sql/admin-flow.png)
-- **Agent Flow:** ![Agent Flow](/images/projects/cognis-rag-2-sql/agent-flow.png)
-- **UI Screenshot:** *(Add your own screenshot here)*
+### 2. Environment variables
+Add secrets such as API keys in your Vercel or Netlify dashboard.
 
 ---
 
-## 📝 Conclusion
+## Visual examples
 
-Building the Cognis Chatbot taught me a lot about full-stack development, integrating AI, and designing user-friendly interfaces. The project is a great starting point for anyone interested in chatbots, and it’s easy to extend with new features.
+- **Admin flow:** ![Admin Flow](/images/projects/cognis-rag-2-sql/admin-flow.png)
+- **Agent flow:** ![Agent Flow](/images/projects/cognis-rag-2-sql/agent-flow.png)
+- **UI screenshot:** *(Add your own screenshot here)*
 
-**Key Takeaways:**
+---
+
+## Conclusion
+
+Building the Cognis chatbot taught me a lot about full-stack development, integrating AI and designing user-friendly interfaces. The project is a good starting point for anyone interested in chatbots, and it is easy to extend with new features.
+
+**Key takeaways:**
 - Start simple, then add features
 - Use visuals to clarify architecture
 - Keep code modular and clean
-- Don’t be afraid to experiment!
+- Experiment freely
 
 ---
 
-## 🔗 Resources
+## Resources
 - [GitHub Repository](https://github.com/yourusername/cognis-chatbot)
 - [Live Demo](#) *(add your link)*
 - [Vercel](https://vercel.com/)
@@ -221,4 +219,4 @@ Building the Cognis Chatbot taught me a lot about full-stack development, integr
 
 ---
 
-*Thanks for reading! If you have questions or want to collaborate, feel free to reach out.* 
+*Thanks for reading. If you have questions or want to collaborate, feel free to reach out.*

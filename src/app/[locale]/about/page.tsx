@@ -1,10 +1,9 @@
-import { Avatar, Button, Flex, Heading, Icon, IconButton, SmartImage, Tag, Text, InlineCode } from '@/once-ui/components';
+import Link from 'next/link';
 import { baseURL, renderContent } from '@/app/resources';
-import ScrollProgressIndicator from '@/components/about/ScrollProgressIndicator';
-import ExperienceCard from '@/components/about/ExperienceCard';
-import styles from '@/components/about/about.module.scss'
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
+import { Section, ExperienceList } from '@/components/site/Blocks';
+import styles from '@/components/site/Site.module.scss';
 
 export async function generateMetadata(
     { params: { locale } }: { params: { locale: string } }
@@ -48,32 +47,10 @@ export default function About(
     unstable_setRequestLocale(locale);
     const t = useTranslations();
     const { person, about, social } = renderContent(t);
-    const structure = [
-        {
-            title: about.intro.title,
-            display: about.intro.display,
-            items: []
-        },
-        {
-            title: about.work.title,
-            display: about.work.display,
-            items: about.work.experiences.map(experience => experience.company)
-        },
-        {
-            title: about.studies.title,
-            display: about.studies.display,
-            items: about.studies.institutions.map(institution => institution.name)
-        },
-        {
-            title: about.technical.title,
-            display: about.technical.display,
-            items: about.technical.skills.map(skill => skill.title)
-        },
-    ]
+    const degree = about.studies.institutions[0];
+
     return (
-        <Flex
-            fillWidth maxWidth="m"
-            direction="column">
+        <div className={styles.column}>
             <script
                 type="application/ld+json"
                 suppressHydrationWarning
@@ -85,292 +62,67 @@ export default function About(
                         jobTitle: person.role,
                         description: about.intro.description,
                         url: `https://${baseURL}/about`,
-                        image: `${baseURL}/images/${person.avatar}`,
-                        sameAs: social
-                            .filter((item) => item.link && !item.link.startsWith('mailto:')) // Filter out empty links and email links
-                            .map((item) => item.link),
-                        worksFor: {
-                            '@type': 'Organization',
-                            name: about.work.experiences[0].company || ''
-                        },
+                        image: `https://${baseURL}${person.avatar}`,
+                        sameAs: social.filter((item: any) => item.link && !item.link.startsWith('mailto:')).map((item: any) => item.link),
+                        worksFor: { '@type': 'Organization', name: about.work.experiences[0].company || '' },
                     }),
                 }}
             />
-            {/* { about.tableOfContent.display && (
-                <ScrollProgressIndicator structure={structure} />
-            )} */}
-            <Flex
-                fillWidth
-                mobileDirection="column" justifyContent="center">
-                {about.avatar.display && (
-                    <Flex
-                        className={styles.avatar}
-                        minWidth="160" paddingX="l" paddingBottom="xl" gap="m"
-                        flex={3} direction="column" alignItems="center">
-                        <Avatar
-                            src={person.avatar}
-                            size="xl" />
-                        <Flex
-                            gap="8"
-                            alignItems="center">
-                            <Icon
-                                onBackground="accent-weak"
-                                name="globe" />
-                            {person.location}
-                        </Flex>
-                        {person.languages.length > 0 && (
-                            <Flex
-                                wrap
-                                gap="8">
-                                {person.languages.map((language, index) => (
-                                    <Tag
-                                        key={index}
-                                        size="l">
-                                        {language}
-                                    </Tag>
-                                ))}
-                            </Flex>
-                        )}
-                    </Flex>
-                )}
-                <Flex
-                    className={styles.blockAlign}
-                    fillWidth flex={9} maxWidth={40} direction="column">
-                    <Flex
-                        id={about.intro.title}
-                        fillWidth minHeight="160"
-                        direction="column" justifyContent="center"
-                        marginBottom="32">
-                        {about.calendar.display && (
-                            <Flex
-                                className={styles.blockAlign}
-                                style={{
-                                    border: '1px solid var(--brand-alpha-medium)',
-                                    width: 'fit-content'
-                                }}
-                                alpha="brand-weak" radius="full"
-                                fillWidth padding="4" gap="8" marginBottom="m"
-                                alignItems="center">
-                                <Flex paddingLeft="12">
-                                    <Icon
-                                        name="calendar"
-                                        onBackground="brand-weak" />
-                                </Flex>
-                                <Flex
-                                    paddingX="8">
-                                    Schedule a call
-                                </Flex>
-                                <IconButton
-                                    href={about.calendar.link}
-                                    data-border="rounded"
-                                    variant="tertiary"
-                                    icon="chevronRight" />
-                            </Flex>
-                        )}
-                        <Heading
-                            className={styles.textAlign}
-                            variant="display-strong-xl">
-                            {person.name}
-                        </Heading>
-                        <Text
-                            className={styles.textAlign}
-                            variant="display-default-xs"
-                            onBackground="neutral-weak">
-                            {person.role}
-                        </Text>
-                        {social.length > 0 && (
-                            <Flex
-                                className={styles.blockAlign}
-                                paddingTop="20" paddingBottom="8" gap="8" wrap>
-                                {social.map((item) => (
-                                    item.link && (
-                                        <Button
-                                            key={item.name}
-                                            href={item.link}
-                                            prefixIcon={item.icon}
-                                            label={item.name}
-                                            size="s"
-                                            variant="tertiary" />
-                                    )
-                                ))}
-                            </Flex>
-                        )}
-                    </Flex>
 
-                    {about.intro.display && (
-                        <Flex
-                            direction="column"
-                            textVariant="body-default-l"
-                            fillWidth gap="m" marginBottom="xl">
-                            {about.intro.description}
-                        </Flex>
-                    )}
+            <header className={styles.intro}>
+                <div className={styles.introTop} style={{ justifyContent: 'space-between' }}>
+                    <div>
+                        <h1 className={styles.pageTitle}>About</h1>
+                        <p className={styles.pageLead} style={{ marginTop: 4 }}>{person.name} · {person.location}</p>
+                    </div>
+                    <img className={styles.avatar} src={person.avatar} alt="" width={64} height={64} />
+                </div>
+                <div>
+                    <p className={styles.prose}>
+                        <strong style={{ color: 'var(--neutral-on-background-strong)', fontWeight: 500 }}>Tl;dr:</strong> I&apos;m an AI engineer. I build RAG and multi-agent systems that hold up in production, and I care most about how you know they work.
+                    </p>
+                    <p className={styles.prose}>
+                        I started on backend work, serverless ETL on AWS and Elasticsearch search, then moved into GenAI. At AvestaLabs.ai I architected <a className={styles.link} href="https://www.ingestiq.ai" target="_blank" rel="noreferrer">IngestIQ.ai</a> and the evaluation loop around it: synthetic conversations with DSPy, LLM-as-a-Judge scoring tracked in MLflow, and agents that refine their own instructions.
+                    </p>
+                    <p className={styles.prose}>
+                        Outside work I&apos;m reading Designing Data-Intensive Applications and going deeper on fine-tuning and LLMOps. I <Link className={styles.link} href={`/${locale}/blog`}>write</Link> when something is worth explaining.
+                    </p>
+                </div>
+            </header>
 
-                    <Heading as="h2" variant="display-strong-s" marginBottom="m">About me</Heading>
-                    <Flex
-                        fillWidth direction="column"
-                        radius="l"
-                        border="neutral-medium"
-                        borderStyle="solid-1"
-                        padding="l"
-                        gap="m"
-                        marginBottom="40">
-                        <Text variant="body-default-m">
-                            I'm a Software Engineer specializing in Backend Development, AI Infrastructure, and Serverless Architecture at <a href="https://avestalabs.ai" target="_blank" rel="noopener noreferrer" className={styles.inlineLink}><InlineCode>AvestaLabs.ai</InlineCode></a> in Ahmedabad, India. Passionate about building scalable, intelligent systems that bridge data engineering and applied AI.
-                        </Text>
-                        <Text variant="body-default-m">
-                            I've architected and contributed to multiple Generative AI, RAG, and data ingestion platforms, leveraging AWS (Lambda, Step Functions, S3, OpenSearch) and LLMs (OpenAI, Gemini) to power production-grade AI workflows.
-                        </Text>
-                        <Text variant="body-default-m">
-                            I recently co-led the development of <a href="https://ingestiq.ai" target="_blank" rel="noopener noreferrer" className={styles.inlineLink}><InlineCode>IngestIQ.ai</InlineCode></a>, a unified data ingestion and semantic search platform that transforms unstructured sources into AI-ready datasets using RAG, LLMs, and vector search.
-                        </Text>
-                        <Text variant="body-default-m">
-                            I thrive on designing clean, maintainable systems, from TypeScript-based microservices to event-driven pipelines, guided by Clean Architecture, TDD, and Domain-Driven Design principles.
-                        </Text>
-                    </Flex>
+            <Section title="Experience">
+                <ExperienceList items={about.work.experiences} expandable />
+            </Section>
 
-                    {about.work.display && (
-                        <>
-                            <Heading
-                                as="h2"
-                                id={about.work.title}
-                                variant="display-strong-s"
-                                marginBottom="m">
-                                {about.work.title}
-                            </Heading>
-                            <Flex direction="column" gap="m" marginBottom="40">
-                                {about.work.experiences.map((experience, index) => (
-                                    <ExperienceCard
-                                        key={`${experience.company}-${index}`}
-                                        company={experience.company}
-                                        companyUrl={experience.companyUrl}
-                                        role={experience.role}
-                                        timeframe={experience.timeframe}
-                                        location={experience.location}
-                                        type={experience.type}
-                                        achievements={experience.achievements}
-                                        techStack={experience.techStack}
-                                        defaultExpanded={index === 0}
-                                    />
-                                ))}
-                            </Flex>
-                        </>
-                    )}
+            <Section title="Education">
+                <div className={styles.list}>
+                    <div className={styles.row}>
+                        <span className={styles.tile} aria-hidden>V</span>
+                        <span className={styles.rowMain}>
+                            <span className={styles.rowTitle}>{degree.name}</span>
+                            <span className={styles.rowSub}>{degree.degree}</span>
+                            <span className={`${styles.rowMetaInline} ${styles.mono}`}>{degree.timeframe}</span>
+                        </span>
+                        <span className={`${styles.rowMeta} ${styles.mono}`}>{degree.timeframe}</span>
+                    </div>
+                </div>
+            </Section>
 
-                    {about.studies.display && (
-                        <>
-                            <Heading as="h2" variant="display-strong-s" marginBottom="m">{about.studies.title}</Heading>
-                            <Flex direction="column" gap="m" marginBottom="40">
-                                {about.studies.institutions.map((institution, index) => (
-                                    <Flex
-                                        key={`${institution.name}-${index}`}
-                                        fillWidth direction="column"
-                                        radius="l"
-                                        border="neutral-medium"
-                                        borderStyle="solid-1"
-                                        padding="l"
-                                        gap="4">
-                                        <Flex fillWidth justifyContent="space-between" alignItems="flex-start">
-                                            <Flex direction="column" gap="4">
-                                                <Text variant="heading-strong-l">{institution.name}</Text>
-                                                <Text variant="body-default-m" onBackground="neutral-weak">{institution.degree}</Text>
-                                            </Flex>
-                                            <Text variant="body-default-m" onBackground="neutral-weak" style={{ whiteSpace: 'nowrap' }}>{institution.timeframe}</Text>
-                                        </Flex>
-                                        {institution.description && (
-                                            <Text variant="body-default-s" onBackground="neutral-weak" paddingTop="4">{institution.description}</Text>
-                                        )}
-                                    </Flex>
-                                ))}
-                            </Flex>
-                        </>
-                    )}
+            <Section title="A few things I've done">
+                <ul className={styles.lines} style={{ fontSize: 15 }}>
+                    {about.certifications.items.map((item: string) => (
+                        <li key={item}>{item}</li>
+                    ))}
+                </ul>
+            </Section>
 
-                    {about.challenges.display && (
-                        <>
-                            <Heading as="h2" variant="display-strong-s" marginBottom="m">{about.challenges.title}</Heading>
-                            <Flex direction="column" gap="m" marginBottom="40">
-                                {about.challenges.cases.map((c, idx) => (
-                                    <Flex
-                                        key={idx}
-                                        fillWidth direction="column"
-                                        radius="l"
-                                        border="neutral-medium"
-                                        borderStyle="solid-1"
-                                        padding="l"
-                                        gap="8">
-                                        <Text variant="heading-strong-m">{c.title}</Text>
-                                        <Text variant="body-default-m" onBackground="neutral-weak">{c.description}</Text>
-                                    </Flex>
-                                ))}
-                            </Flex>
-                        </>
-                    )}
-
-                    {about.professional.display && (
-                        <>
-                            <Heading as="h2" variant="display-strong-s" marginBottom="m">{about.professional.title}</Heading>
-                            <Flex
-                                fillWidth direction="column"
-                                radius="l"
-                                border="neutral-medium"
-                                borderStyle="solid-1"
-                                padding="l"
-                                gap="8"
-                                marginBottom="40">
-                                {about.professional.items.map((item, idx) => (
-                                    <Flex key={idx} gap="8" alignItems="flex-start">
-                                        <Text variant="body-default-m" style={{ minWidth: '6px' }}>•</Text>
-                                        <Text variant="body-default-m">{item}</Text>
-                                    </Flex>
-                                ))}
-                            </Flex>
-                        </>
-                    )}
-
-                    {about.certifications.display && (
-                        <>
-                            <Heading as="h2" variant="display-strong-s" marginBottom="m">{about.certifications.title}</Heading>
-                            <Flex
-                                fillWidth direction="column"
-                                radius="l"
-                                border="neutral-medium"
-                                borderStyle="solid-1"
-                                padding="l"
-                                gap="8"
-                                marginBottom="40">
-                                {about.certifications.items.map((item, idx) => (
-                                    <Flex key={idx} gap="8" alignItems="flex-start">
-                                        <Text variant="body-default-m" style={{ minWidth: '6px' }}>•</Text>
-                                        <Text variant="body-default-m">{item}</Text>
-                                    </Flex>
-                                ))}
-                            </Flex>
-                        </>
-                    )}
-
-                    {about.learning.display && (
-                        <>
-                            <Heading as="h2" variant="display-strong-s" marginBottom="m">{about.learning.title}</Heading>
-                            <Flex
-                                fillWidth direction="column"
-                                radius="l"
-                                border="neutral-medium"
-                                borderStyle="solid-1"
-                                padding="l"
-                                gap="8"
-                                marginBottom="40">
-                                {about.learning.items.map((item, idx) => (
-                                    <Flex key={idx} gap="8" alignItems="flex-start">
-                                        <Text variant="body-default-m" style={{ minWidth: '6px' }}>•</Text>
-                                        <Text variant="body-default-m">{item}</Text>
-                                    </Flex>
-                                ))}
-                            </Flex>
-                        </>
-                    )}
-                </Flex>
-            </Flex>
-        </Flex>
+            <Section title="Elsewhere">
+                <div className={styles.socials}>
+                    {social.filter((s: any) => s.link).map((s: any) => (
+                        <a key={s.name} className={styles.link} href={s.link} target="_blank" rel="noreferrer">{s.name}</a>
+                    ))}
+                </div>
+            </Section>
+        </div>
     );
 }

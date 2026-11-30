@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Flex, Heading, Input, Text, Background, Textarea } from '@/once-ui/components';
+import { Button, Flex, Heading, Input, Text, Textarea } from '@/once-ui/components';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
@@ -107,25 +107,12 @@ export const ContactForm = (
         <Flex
             style={{ overflow: 'hidden' }}
             position="relative"
-            fillWidth padding="xl" radius="l" marginBottom="m"
-            direction="column" alignItems="center" align="center"
-            background="surface" border="neutral-medium" borderStyle="solid-1">
-            <Background
-                position="absolute"
-                mask="topRight"
-                gradient={{
-                    display: true,
-                    opacity: 0.4
-                }}
-                dots={{
-                    display: false,
-                }}
-                lines={{
-                    display: false,
-                }} />
+            fillWidth padding="l" radius="l" marginBottom="m"
+            direction="column"
+            border="neutral-weak" borderStyle="solid-1">
             <Heading style={{ position: 'relative' }}
-                marginBottom="s"
-                variant="display-strong-xs">
+                marginBottom="8"
+                variant="heading-strong-m">
                 {contact.title}
             </Heading>
             <Text

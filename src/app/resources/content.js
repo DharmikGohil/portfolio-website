@@ -7,7 +7,7 @@ const person = {
         return `${this.firstName} ${this.lastName}`;
     },
     role: 'AI Engineer @AvestaLabs.ai | Building IngestIQ.ai',
-    avatar: '/images/avatar.jpg',
+    avatar: '/images/avatar.png',
     location: 'Ahmedabad, Gujarat, India',
     languages: ['English', 'Hindi', 'Gujarati']
 }
@@ -72,7 +72,7 @@ const about = {
         display: true
     },
     calendar: {
-        display: true,
+        display: false,
         link: 'https://cal.com/dharmikgohil'
     },
     intro: {

@@ -2,7 +2,9 @@ import ScrollToHash from '@/components/ScrollToHash';
 import { notFound } from 'next/navigation'
 import { CustomMDX } from '@/components/mdx'
 import { getPosts } from '@/app/utils/utils'
-import { Avatar, Button, Flex, Heading, Text } from '@/once-ui/components'
+import Link from 'next/link'
+import { readingTime } from '@/components/site/Blocks'
+import styles from '@/components/site/Site.module.scss'
 
 import { baseURL, renderContent } from '@/app/resources'
 import { unstable_setRequestLocale } from 'next-intl/server'
@@ -91,10 +93,7 @@ export default function Blog({ params }: BlogParams) {
 	const { person } = renderContent(t);
 
 	return (
-		<Flex as="section"
-			fillWidth maxWidth="xs"
-			direction="column"
-			gap="m">
+		<article className={styles.column} style={{ gap: 32 }}>
 			<script
 				type="application/ld+json"
 				suppressHydrationWarning
@@ -117,39 +116,23 @@ export default function Blog({ params }: BlogParams) {
 					}),
 				}}
 			/>
-			<Button
-				href={`/${params.locale}/blog`}
-				variant="tertiary"
-				size="s"
-				prefixIcon="chevronLeft">
-				Posts
-			</Button>
-			<Heading
-				as="h1"
-				variant="display-strong-s">
-				{post.metadata.title}
-			</Heading>
-			<Flex
-				gap="12"
-				alignItems="center">
-				{person.avatar && (
-					<Avatar
-						size="s"
-						src={person.avatar} />
-				)}
-				<Text
-					variant="body-default-s"
-					onBackground="neutral-weak">
-					{formatDate(post.metadata.publishedAt)}
-				</Text>
-			</Flex>
-			<Flex
-				as="article"
-				direction="column"
-				fillWidth>
+			<Link href={`/${params.locale}/blog`} className={styles.sectionAction}>← Writing</Link>
+			<header style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+				<h1 className={styles.postTitle}>{post.metadata.title}</h1>
+				{post.metadata.summary && <p className={styles.postSummary}>{post.metadata.summary}</p>}
+				<div className={styles.postMeta}>
+					<img className={styles.avatar} style={{ width: 32, height: 32 }} src={person.avatar} alt="" width={32} height={32} />
+					<span>{person.name}</span>
+					<span aria-hidden>·</span>
+					<span>{formatDate(post.metadata.publishedAt)}</span>
+					<span aria-hidden>·</span>
+					<span>{readingTime(post.content)} min read</span>
+				</div>
+			</header>
+			<div className={styles.article}>
 				<CustomMDX source={post.content} />
-			</Flex>
+			</div>
 			<ScrollToHash />
-		</Flex>
+		</article>
 	)
 }

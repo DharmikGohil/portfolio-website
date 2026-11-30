@@ -4,11 +4,9 @@ publishedAt: "2025-07-10"
 summary: "Exploring fundamental system design principles that every backend engineer should understand when building scalable applications."
 ---
 
-# System Design Principles for Scalable Backend Architecture
-
 Building scalable backend systems requires a deep understanding of fundamental design principles. In this post, I'll share the key principles I've learned while working on distributed systems and event-driven architectures.
 
-## 1. Single Responsibility Principle
+## 1. Single responsibility principle
 
 Every component in your system should have one reason to change. This principle applies not just to classes and functions, but to entire services and modules.
 
@@ -28,7 +26,7 @@ class UserService {
 }
 ```
 
-## 2. Event-Driven Architecture
+## 2. Event-driven architecture
 
 Event-driven architecture promotes loose coupling and scalability. Services communicate through events rather than direct API calls.
 
@@ -50,9 +48,9 @@ class OrderService {
 }
 ```
 
-## 3. Database Design Patterns
+## 3. Database design patterns
 
-### Read/Write Separation
+### Read/write separation
 Separate read and write operations to optimize performance:
 
 ```javascript
@@ -67,8 +65,8 @@ async function getUser(userId) {
 }
 ```
 
-### Caching Strategy
-Implement intelligent caching to reduce database load:
+### Caching strategy
+Cache frequently read data to reduce database load:
 
 ```javascript
 class UserCache {
@@ -87,9 +85,9 @@ class UserCache {
 }
 ```
 
-## 4. Microservices Communication
+## 4. Microservices communication
 
-### API Gateway Pattern
+### API gateway pattern
 Use an API gateway to handle cross-cutting concerns:
 
 ```javascript
@@ -107,9 +105,9 @@ class APIGateway {
 }
 ```
 
-## 5. Error Handling and Resilience
+## 5. Error handling and resilience
 
-### Circuit Breaker Pattern
+### Circuit breaker pattern
 Implement circuit breakers to prevent cascade failures:
 
 ```javascript
@@ -139,9 +137,9 @@ class CircuitBreaker {
 }
 ```
 
-## 6. Monitoring and Observability
+## 6. Monitoring and observability
 
-### Structured Logging
+### Structured logging
 Implement structured logging for better debugging:
 
 ```javascript
@@ -160,9 +158,9 @@ class Logger {
 }
 ```
 
-## 7. Performance Optimization
+## 7. Performance optimization
 
-### Connection Pooling
+### Connection pooling
 Use connection pooling for database connections:
 
 ```javascript
@@ -199,4 +197,4 @@ Remember: **Premature optimization is the root of all evil**. Focus on building 
 
 ---
 
-*This post reflects my experience working with distributed systems and event-driven architectures. I'm always learning and improving my understanding of these concepts.* 
+*This post reflects my experience working with distributed systems and event-driven architectures. I'm still learning and refining my understanding of these concepts.*
