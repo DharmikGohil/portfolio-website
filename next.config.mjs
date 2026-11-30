@@ -39,7 +39,12 @@ const nextConfig = {
             { source: `/blog/${from}`, destination: to ? `/blog/${to}` : '/blog', permanent: true },
             { source: `/:locale(en)/blog/${from}`, destination: to ? `/:locale/blog/${to}` : '/:locale/blog', permanent: true },
         ]);
-        return [...legacy, ...about, ...oldPosts];
+        // Projects replaced by ones with public code.
+        const oldProjects = ['ingestiq', 'kudos-wall', 'cognis-rag-2-sql', 'rag-knowledge-chatbot'].flatMap((slug) => [
+            { source: `/work/${slug}`, destination: '/work', permanent: true },
+            { source: `/:locale(en)/work/${slug}`, destination: '/:locale/work', permanent: true },
+        ]);
+        return [...legacy, ...about, ...oldPosts, ...oldProjects];
     },
     eslint: {
         ignoreDuringBuilds: true,

@@ -81,7 +81,7 @@ export default function Work(
             />
             <header>
                 <h1 className={styles.pageTitle}>Projects</h1>
-                <p className={styles.pageLead}>Things I&apos;ve built, from production RAG infrastructure to hackathon weekends.</p>
+                <p className={styles.pageLead}>Every project here has public source code, and four of them run live or ship on npm.</p>
             </header>
             <ProjectList projects={allProjects} locale={locale} />
         </div>

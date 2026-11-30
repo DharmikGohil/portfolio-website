@@ -15,6 +15,11 @@ type Metadata = {
     summary: string;
     subtitle?: string;
     medium?: string;
+    github?: string;
+    live?: string;
+    liveLabel?: string;
+    stack?: string[];
+    order?: number;
     image?: string;
     images: string[];
     tag?: string;
@@ -43,6 +48,11 @@ function readMDXFile(filePath: string) {
         summary: data.summary || '',
         subtitle: data.subtitle || '',
         medium: data.medium || '',
+        github: data.github || '',
+        live: data.live || '',
+        liveLabel: data.liveLabel || '',
+        stack: data.stack || [],
+        order: typeof data.order === 'number' ? data.order : 99,
         image: data.image || '',
         images: data.images || [],
         tag: data.tag || [],

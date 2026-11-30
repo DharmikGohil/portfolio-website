@@ -1,0 +1,44 @@
+---
+title: "Exterio: See your house redesigned by AI, and what it will cost"
+publishedAt: "2026-11-22"
+summary: "Upload one photo of a house. AI outlines the walls, roof, windows and railings, you pick finishes, and Exterio renders the redesign on your own house with quantities and a rupee estimate for a contractor."
+image: "/images/projects/exterio/design-before-after.jpg"
+images: ["/images/projects/exterio/design-before-after.jpg"]
+github: "https://github.com/DharmikGohil/exterio"
+live: "https://exterio.dharmikgohil.in"
+liveLabel: "Live demo"
+stack: ["FastAPI", "React", "TypeScript", "Claude", "Gemini", "OpenCV"]
+order: 2
+---
+
+## The problem
+
+Homeowners choose wall cladding, texture paint, tiles and railings from brochures, not from their own house. Contractors measure by eye, wastage is a guess and labour is a single number. Exterio is a pre-construction planning assistant: it shows the redesign on the actual house and explains every rupee of the estimate before any work starts.
+
+## How it works
+
+1. **Photo.** The upload is shrunk in the browser, orientation is fixed, and sharpness, light and size are checked. A vision model confirms it is a usable house exterior.
+2. **Regions.** Auto-detect streams each part onto the photo the moment the AI writes it: walls, roofs, windows, doors, balconies, pillars, parapets, railings and gates. Every outline can be reshaped, relabelled or undone.
+3. **Design.** Pick a finish per part. An instant OpenCV preview re-renders in under a second; a photoreal AI render is one click away, with a before / after slider.
+4. **Scale.** One real measurement removes perspective and converts pixels to square feet.
+5. **Estimate.** Net area, wastage, purchase quantities, material and labour per line, per category and in total, with a confidence band and a downloadable PDF.
+
+![The live landing page: a sample house rendered by AI, with its estimate](/images/projects/exterio/landing.jpg)
+
+## Architecture
+
+Everything is derived from **one list of labelled region polygons**. The render and the estimate are both computed from it, so they cannot drift apart, and fixing a region fixes both.
+
+- **Layered code, enforced.** Both apps follow domain → infrastructure → presentation. The backend's layer rules are checked in CI with `import-linter`; the domain imports no framework.
+- **Two-tier rendering.** Trying a material is a free, instant composite. The AI render starts from that composite and pastes the original pixels back outside the refinished parts, so the building's structure is preserved by construction.
+- **Swappable AI providers.** Each AI task sits behind a small interface with fallbacks; replacing a model is one file plus one registry line.
+
+## Model choice, measured
+
+Each job goes to the model that measured best. On four hand-traced sample houses, Claude Opus matched the traced walls with IoU 0.87–0.88, against 0.84–0.86 for smaller Claude models and 0.78 for Gemini 3.1 Pro, so it does the outlining. Gemini 2.5 Flash Image does the photoreal render, falling back to SDXL + ControlNet on Modal. The benchmark script and raw detections are in the repo.
+
+![Estimate: total, split and confidence, with every part priced on the house](/images/projects/exterio/estimate.jpg)
+
+## Quality
+
+`ruff`, strict `mypy`, `import-linter` and `pytest` on the API; type-check, lint, Vitest and build on the web app; all in GitHub Actions.

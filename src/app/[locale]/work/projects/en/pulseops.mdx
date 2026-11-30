@@ -1,0 +1,57 @@
+---
+title: "PulseOps: A forecasting and anomaly-explanation agent"
+publishedAt: "2026-07-30"
+summary: "Classical ML decides what is anomalous; an LLM agent explains why it matters and escalates. Forecasting with Prophet and XGBoost, anomaly detection with Isolation Forest, and model choice backed by rolling-origin backtests."
+image: "/images/projects/pulseops/cover.jpg"
+images: ["/images/projects/pulseops/cover.jpg"]
+github: "https://github.com/DharmikGohil/pulseops"
+stack: ["Python", "FastAPI", "Prophet", "XGBoost", "scikit-learn"]
+order: 5
+---
+
+## The idea
+
+PulseOps watches a business or ops metric (revenue, signups, latency, ticket volume), forecasts where it should be heading, detects anomalies against that baseline, and uses an LLM agent to explain the likely root cause and severity before escalating an alert.
+
+It is built as two clean layers on purpose: **the ML service decides what is anomalous** (numbers), and **the agent decides why it matters and what to do** (language and action).
+
+## Architecture
+
+- **ML service (FastAPI).** `/forecast` returns a forecast with a 95% band and backtest metrics; `/forecast/auto` backtests every candidate and serves the winner with a ranked leaderboard and the reason it won; `/anomalies` returns flagged points with severity.
+- **Detection.** Isolation Forest, a rolling z-score and forecast residuals.
+- **Agent.** Orchestrates forecast → anomaly → LLM explanation → alert to Slack or a log.
+- **Dashboard.** Streamlit and Plotly for interactive demos.
+
+## How I know the model is any good
+
+Every model is compared against dumb baselines (naive and seasonal-naive) with a holdout split and rolling-origin cross-validation. The rule: if a model can't beat "tomorrow = today", it isn't worth deploying.
+
+On 365 days of real ChatGPT Wikipedia pageviews:
+
+<table>
+  <thead>
+    <tr><th>Rolling-origin, 14-day horizon</th><th>RMSE</th><th>MAPE %</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Prophet (best)</td><td>24,952</td><td>24.4</td></tr>
+    <tr><td>XGBoost lags</td><td>25,723</td><td>28.5</td></tr>
+    <tr><td>Naive</td><td>27,201</td><td>29.9</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr><th>Holdout, 73-day horizon</th><th>RMSE</th><th>MAPE %</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>XGBoost lags (best)</td><td>26,424</td><td>20.7</td></tr>
+    <tr><td>Naive</td><td>31,428</td><td>24.9</td></tr>
+    <tr><td>Prophet</td><td>59,644</td><td>51.6</td></tr>
+  </tbody>
+</table>
+
+No single model wins everywhere: Prophet is best for short horizons, while XGBoost degrades more gracefully over long ones because its recursive lags stay anchored to recent levels. Model choice depends on the horizon, which is exactly why `/forecast/auto` exists.
+
+## Runs with zero config
+
+No API keys needed: without an LLM key the agent uses a deterministic explainer, and without Slack alerts go to a log.

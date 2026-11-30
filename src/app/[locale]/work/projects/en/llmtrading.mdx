@@ -1,0 +1,40 @@
+---
+title: "LLMTrading: Does an LLM analyst make a rule-based trading strategy better?"
+publishedAt: "2026-11-27"
+summary: "Four paper-money trading desks where fixed rules pick the trades and Claude may only veto, shrink or cut risk. Every desk runs a with-LLM and a without-LLM account, so the LLM's value is measured, not assumed."
+image: "/images/projects/llmtrading/cover.jpg"
+images: ["/images/projects/llmtrading/cover.jpg"]
+github: "https://github.com/DharmikGohil/LLMTrading"
+live: "https://llmtrading.dharmikgohil.in"
+stack: ["Python", "Claude", "Next.js", "GitHub Actions", "pytest"]
+order: 1
+---
+
+## The question
+
+Everyone claims an LLM makes trading smarter. Almost nobody measures it. LLMTrading is an open experiment that does: fixed rules pick the trades on four paper-money desks (India stocks, US stocks, Nifty options and crypto), and Claude reviews them. The model can only veto, shrink or cut risk, never add it.
+
+Every desk runs **two accounts on the same rules**, one with the LLM and one without. The gap between them, the *LLM difference*, is published live, along with every decision and its sources.
+
+## How it works
+
+- **Rules first.** Momentum and trend-template screens for stocks, weekly iron condors for Nifty, and a 50-day trend filter for BTC and ETH. Every rule was backtested with full costs before it went live.
+- **Claude as a risk gate.** Scheduled Claude sessions follow written playbooks, read news, filings, results dates and a chart read, and write sourced ratings to git. The engine applies only veto, shrink or cut decisions.
+- **A paper broker with real costs.** STT, stamp duty, exchange, SEBI, GST and DP charges, NSE tick bands and holidays, surveillance lists, results blackouts and corporate actions are all modelled.
+- **Safety by design.** Its own cash ledger, pending-order tracking, partial fills, stops that only move up, a daily loss kill switch and a file-based halt.
+
+## Learning without retraining
+
+The crypto desk runs 24/7 on GitHub Actions. Three times a day Claude makes small, checkable forecasts (the chance BTC and ETH are higher in 24 hours, plus an 80% price range). Each call is stored next to a no-skill baseline and graded automatically with Brier scores, range coverage, calibration and a t-statistic that allows for overlapping calls. A lesson is confirmed only with 30+ calls and |t| ≥ 2, and retired when the data turns against it.
+
+## Honest results
+
+So far no strategy beats simply holding the index (or BTC) after costs and tax, and the repo says so. The momentum backtest's +18.5% falls to +12.5–13.4% once survivorship, realistic costs and one-day-late execution are fixed; 46 of 48 iron condor variants lost money from 2020 to 2026. No desk passes the go-live checklist yet, so it all stays on paper.
+
+## Engineering
+
+- A Python package (`indtrader`) with the engine, strategy, risk, costs, screens, chart reading, options, crypto, brokers and a CLI.
+- 98 offline tests that run with no network or LLM, on CI.
+- A Next.js site on Vercel with a broker-style portfolio view, per-desk equity curves against benchmarks, candlestick charts with indicators, and the full activity and decision log. Prices update every 10–15 seconds.
+
+Research software, not investment advice. Everything trades paper money.

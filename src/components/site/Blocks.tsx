@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { FaGithub } from 'react-icons/fa6';
 import styles from './Site.module.scss';
 
 export function Section({
@@ -37,50 +38,82 @@ export function Tile({ name, logo }: { name: string; logo?: string }) {
     );
 }
 
-function Chevron() {
-    return (
-        <svg className={styles.chevron} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-            <path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-    );
-}
+type Project = {
+    slug: string;
+    metadata: {
+        title: string;
+        summary: string;
+        publishedAt: string;
+        image?: string;
+        images?: string[];
+        github?: string;
+        live?: string;
+        liveLabel?: string;
+        stack?: string[];
+        order?: number;
+    };
+};
 
-type Project = { slug: string; metadata: { title: string; summary: string; publishedAt: string } };
-
-function splitTitle(title: string) {
+export function splitTitle(title: string) {
     const m = title.split(/\s*[:–—]\s+/);
     return m.length > 1 ? { name: m[0], tagline: m.slice(1).join(' ') } : { name: title, tagline: '' };
 }
 
-/** Projects grouped by year, newest first. */
-export function ProjectList({ projects, locale }: { projects: Project[]; locale: string }) {
-    const sorted = [...projects].sort(
-        (a, b) => new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime(),
+export function sortProjects<T extends Project>(projects: T[]) {
+    return [...projects].sort(
+        (a, b) =>
+            (a.metadata.order ?? 99) - (b.metadata.order ?? 99) ||
+            new Date(b.metadata.publishedAt).getTime() - new Date(a.metadata.publishedAt).getTime(),
     );
-    const years = Array.from(new Set(sorted.map((p) => new Date(p.metadata.publishedAt).getFullYear())));
+}
+
+/** Project cards: a real screenshot, what it is, the stack, and links to the code and the live app. */
+export function ProjectList({ projects, locale }: { projects: Project[]; locale: string }) {
     return (
-        <div className={styles.list}>
-            {years.map((year) => (
-                <div key={year} className={styles.yearGroup}>
-                    <span className={`${styles.year} ${styles.mono}`}>{year}</span>
-                    <div className={styles.list}>
-                        {sorted
-                            .filter((p) => new Date(p.metadata.publishedAt).getFullYear() === year)
-                            .map((p) => {
-                                const { name, tagline } = splitTitle(p.metadata.title);
-                                return (
-                                    <Link key={p.slug} href={`/${locale}/work/${p.slug}`} className={styles.row}>
-                                        <span className={styles.rowMain}>
-                                            <span className={styles.rowTitle}>{name}</span>
-                                            <span className={styles.rowSub}>{tagline || p.metadata.summary}</span>
+        <div className={styles.projects}>
+            {sortProjects(projects).map((p) => {
+                const { name, tagline } = splitTitle(p.metadata.title);
+                const cover = p.metadata.image || p.metadata.images?.[0];
+                const href = `/${locale}/work/${p.slug}`;
+                return (
+                    <article key={p.slug} className={styles.projectCard}>
+                        {cover && (
+                            <Link href={href} className={styles.projectShot} tabIndex={-1} aria-hidden>
+                                <img src={cover} alt="" width={1440} height={900} loading="lazy" decoding="async" />
+                            </Link>
+                        )}
+                        <div className={styles.projectBody}>
+                            <Link href={href} className={styles.projectTitle}>
+                                {name}
+                            </Link>
+                            <p className={styles.rowSub}>{tagline || p.metadata.summary}</p>
+                            {p.metadata.stack && p.metadata.stack.length > 0 && (
+                                <div className={styles.chips}>
+                                    {p.metadata.stack.slice(0, 4).map((t) => (
+                                        <span key={t} className={styles.chip}>
+                                            {t}
                                         </span>
-                                        <Chevron />
-                                    </Link>
-                                );
-                            })}
-                    </div>
-                </div>
-            ))}
+                                    ))}
+                                </div>
+                            )}
+                            <div className={styles.projectLinks}>
+                                {p.metadata.live && (
+                                    <a href={p.metadata.live} target="_blank" rel="noreferrer">
+                                        <span className={styles.liveDot} aria-hidden />
+                                        {p.metadata.liveLabel || 'Live'} ↗
+                                    </a>
+                                )}
+                                {p.metadata.github && (
+                                    <a href={p.metadata.github} target="_blank" rel="noreferrer">
+                                        <FaGithub aria-hidden />
+                                        Code ↗
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                    </article>
+                );
+            })}
         </div>
     );
 }

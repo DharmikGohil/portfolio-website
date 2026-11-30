@@ -1,0 +1,36 @@
+---
+title: "Clearmark: Lossless Gemini watermark removal in the browser"
+publishedAt: "2026-02-18"
+summary: "Strips the visible watermark from Gemini-generated images by reversing the alpha compositing that stamped it. Pure browser-side math: no servers, no uploads, no AI guesswork."
+image: "/images/projects/clearmark/cover.jpg"
+images: ["/images/projects/clearmark/cover.jpg"]
+github: "https://github.com/DharmikGohil/gemini-watermark-remover"
+live: "https://clearmark.dharmikgohil.in"
+stack: ["JavaScript", "Canvas API", "esbuild"]
+order: 6
+---
+
+## Just math
+
+Gemini stamps its logo with standard alpha compositing:
+
+```text
+watermarked = α × logo + (1 − α) × original
+```
+
+Clearmark solves for the original pixels:
+
+```text
+original = (watermarked − α × logo) / (1 − α)
+```
+
+The alpha map is pre-computed from known watermark captures on solid backgrounds, so nothing is guessed and the result is lossless. There is no model and no inpainting.
+
+## Details
+
+- **Detection by size.** Images larger than 1024 px in both dimensions get a 96×96 mark 64 px from the bottom-right corner; smaller ones a 48×48 mark 32 px in.
+- **Private by construction.** Everything runs in the browser on the Canvas API. Images never leave the device.
+- **Two ways to use it.** A web app with batch processing, and a Tampermonkey userscript that works directly on Gemini pages.
+- **Small and fast.** Plain JavaScript modules bundled with esbuild; runs on Chrome 90+, Firefox 88+, Safari 14+ and Edge 90+.
+
+It removes only the visible logo. Invisible watermarks such as SynthID are untouched.

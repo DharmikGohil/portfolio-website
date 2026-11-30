@@ -370,6 +370,106 @@ summary.row:hover .rowTitle {
     color: var(--neutral-on-background-weak);
 }
 
+/* Project cards */
+
+.projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    @media (max-width: 640px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.projectCard {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--neutral-alpha-weak);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--neutral-alpha-weak);
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-color: var(--neutral-alpha-strong);
+    }
+
+    &:hover .projectShot img {
+        transform: scale(1.02);
+    }
+}
+
+.projectShot {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-bottom: 1px solid var(--neutral-alpha-weak);
+    background: #fff;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        display: block;
+        transition: transform 0.3s ease;
+    }
+}
+
+.projectBody {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px 16px;
+    flex: 1;
+}
+
+.projectTitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--neutral-on-background-strong);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--brand-on-background-weak);
+    }
+}
+
+.projectLinks {
+    display: flex;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 13px;
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--neutral-on-background-strong);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+.liveDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3ecf8e;
+    box-shadow: 0 0 0 3px rgba(62, 207, 142, 0.15);
+}
+
 /* Year groups for projects */
 
 .yearGroup {
@@ -552,6 +652,33 @@ summary.row:hover .rowTitle {
         display: flex;
         flex-direction: column;
         gap: 8px;
+    }
+
+    table {
+        width: 100%;
+        margin: 0 0 24px;
+        border-collapse: collapse;
+        font-size: 14px;
+        line-height: 1.5;
+        font-variant-numeric: tabular-nums;
+
+        th,
+        td {
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--neutral-alpha-weak);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--neutral-on-background-strong);
+            border-bottom-color: var(--neutral-alpha-medium);
+        }
+
+        td:not(:first-child),
+        th:not(:first-child) {
+            text-align: right;
+        }
     }
 
     blockquote {

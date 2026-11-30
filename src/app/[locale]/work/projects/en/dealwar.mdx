@@ -1,0 +1,29 @@
+---
+title: "DealWar: A time-boxed marketplace with transactional claims and verified payments"
+publishedAt: "2026-08-29"
+summary: "A production-oriented marketplace where verified companies compete by committing customer credits. Transactional claim allocation under concurrency, signed payment webhooks, refunds and disputes, encrypted coupon inventory and an audited admin flow."
+image: "/images/projects/dealwar/cover.jpg"
+images: ["/images/projects/dealwar/cover.jpg"]
+github: "https://github.com/DharmikGohil/dealwar"
+stack: ["TypeScript", "Next.js", "PostgreSQL", "Prisma", "Docker"]
+order: 4
+---
+
+## What it is
+
+DealWar is a time-boxed marketplace where verified companies compete by committing fixed-dollar customer credits. Customers claim unique coupon inventory, and company entry fees never influence rank. The interesting part is everything that has to be right when money and limited inventory meet real traffic.
+
+## The hard parts
+
+- **Concurrent claims.** Claim allocation runs in a transaction with deterministic database locks, one-claim constraints, idempotency keys and abuse limits. An integration suite proves that concurrent claims receive distinct coupon inventory.
+- **Payments you can trust.** Standard Webhooks signature verification, atomic event locking and line-item reconciliation. Payment failures, disputes, full and partial refunds, and idempotent rejection refunds are all handled, and terminal refund states cannot be regressed by late events.
+- **Secrets at rest.** Coupon inventory is encrypted; signed uploads for company logos; DNS ownership verification for companies.
+- **Operations.** Admin moderation and round scheduling, automatic lifecycle transitions, immutable audit events, strict CSP nonces, and health and readiness checks that stay `503 degraded` until every dependency is configured.
+
+## Auth and accounts
+
+Email and password with verification and recovery, secure sessions, optional Google and GitHub sign-in, and banned-user enforcement.
+
+## Verification
+
+Lint, type-check, unit tests, an integration suite against a real PostgreSQL container, and a production build, with a release checklist covering webhook drills, email deliverability, restore rehearsals and load tests on the hottest deal.

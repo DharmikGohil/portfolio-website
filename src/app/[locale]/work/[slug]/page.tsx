@@ -1,12 +1,14 @@
 import { notFound } from 'next/navigation'
 import { CustomMDX } from '@/components/mdx'
 import { getPosts } from '@/app/utils/utils'
-import { AvatarGroup, Button, Flex, Heading, SmartImage, Text } from '@/once-ui/components'
+import Link from 'next/link'
+import { FaGithub } from 'react-icons/fa6'
+import { splitTitle } from '@/components/site/Blocks'
+import styles from '@/components/site/Site.module.scss'
 import { baseURL, renderContent } from '@/app/resources';
 import { routing } from '@/i18n/routing';
 import { unstable_setRequestLocale } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
-import { formatDate } from '@/app/utils/formatDate';
 import ScrollToHash from '@/components/ScrollToHash';
 
 interface WorkParams {
@@ -93,82 +95,63 @@ export default function Project({ params }: WorkParams) {
 	const t = useTranslations();
 	const { person } = renderContent(t);
 
-	const avatars = post.metadata.team?.map((person) => ({
-		src: person.avatar,
-	})) || [];
+	const { name, tagline } = splitTitle(post.metadata.title);
+	const cover = post.metadata.image || post.metadata.images?.[0];
 
 	return (
-		<Flex as="section"
-			fillWidth maxWidth="m"
-			direction="column" alignItems="center"
-			gap="l">
+		<article className={styles.column} style={{ gap: 32 }}>
 			<script
 				type="application/ld+json"
 				suppressHydrationWarning
 				dangerouslySetInnerHTML={{
 					__html: JSON.stringify({
 						'@context': 'https://schema.org',
-						'@type': 'BlogPosting',
-						headline: post.metadata.title,
-						datePublished: post.metadata.publishedAt,
-						dateModified: post.metadata.publishedAt,
+						'@type': 'SoftwareSourceCode',
+						name,
 						description: post.metadata.summary,
-						image: post.metadata.image
-							? `https://${baseURL}${post.metadata.image}`
-							: `https://${baseURL}/og?title=${post.metadata.title}`,
+						codeRepository: post.metadata.github || undefined,
+						programmingLanguage: post.metadata.stack,
+						image: cover ? `https://${baseURL}${cover}` : undefined,
 						url: `https://${baseURL}/${params.locale}/work/${post.slug}`,
-						author: {
-							'@type': 'Person',
-							name: person.name,
-						},
+						author: { '@type': 'Person', name: person.name },
 					}),
 				}}
 			/>
-			<Flex
-				fillWidth maxWidth="xs" gap="16"
-				direction="column">
-				<Button
-					href={`/${params.locale}/work`}
-					variant="tertiary"
-					size="s"
-					prefixIcon="chevronLeft">
-					Projects
-				</Button>
-				<Heading
-					as="h1"
-					variant="display-strong-s">
-					{post.metadata.title}
-				</Heading>
-			</Flex>
-			{post.metadata.images.length > 0 && (
-				<SmartImage
-					aspectRatio="16 / 9"
-					radius="m"
-					alt="image"
-					src={post.metadata.images[0]} />
-			)}
-			<Flex style={{ margin: 'auto' }}
-				as="article"
-				maxWidth="xs" fillWidth
-				direction="column">
-				<Flex
-					gap="12" marginBottom="24"
-					alignItems="center">
-					{post.metadata.team && (
-						<AvatarGroup
-							reverseOrder
-							avatars={avatars}
-							size="m" />
+			<Link href={`/${params.locale}/work`} className={styles.sectionAction}>← Projects</Link>
+			<header style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+				<h1 className={styles.postTitle}>{name}</h1>
+				{tagline && <p className={styles.postSummary}>{tagline}</p>}
+				<div className={styles.projectLinks} style={{ fontSize: 14 }}>
+					{post.metadata.live && (
+						<a href={post.metadata.live} target="_blank" rel="noreferrer">
+							<span className={styles.liveDot} aria-hidden />
+							{post.metadata.liveLabel || 'Live'} ↗
+						</a>
 					)}
-					<Text
-						variant="body-default-s"
-						onBackground="neutral-weak">
-						{formatDate(post.metadata.publishedAt)}
-					</Text>
-				</Flex>
+					{post.metadata.github && (
+						<a href={post.metadata.github} target="_blank" rel="noreferrer">
+							<FaGithub aria-hidden />
+							Source code ↗
+						</a>
+					)}
+				</div>
+				{post.metadata.stack && post.metadata.stack.length > 0 && (
+					<div className={styles.chips}>
+						{post.metadata.stack.map((t) => (
+							<span key={t} className={styles.chip}>{t}</span>
+						))}
+					</div>
+				)}
+			</header>
+			{cover && (
+				<a href={post.metadata.live || post.metadata.github || cover} target="_blank" rel="noreferrer" className={styles.projectShot} style={{ borderRadius: 12, border: '1px solid var(--neutral-alpha-weak)' }}>
+					<img src={cover} alt={`Screenshot of ${name}`} width={1440} height={900} />
+				</a>
+			)}
+			<div className={styles.article}>
 				<CustomMDX source={post.content} />
-			</Flex>
+			</div>
 			<ScrollToHash />
-		</Flex>
+		</article>
 	)
 }
