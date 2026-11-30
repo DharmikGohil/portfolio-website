@@ -17,6 +17,7 @@ import { Background, Flex } from "@/once-ui/components";
 import dynamic from 'next/dynamic';
 const CommandPalette = dynamic(() => import('@/components/CommandPalette'));
 import { Analytics } from '@vercel/analytics/next';
+import Script from 'next/script';
 
 export async function generateMetadata(
 	{ params: { locale } }: { params: { locale: string } }
@@ -145,6 +146,9 @@ export default async function RootLayout({
 					</Flex>
 					<Footer />
 					<Analytics />
+					{/* Swarm Cursors: Joel Califa's Swarm effect (califa.github.io/swarm-site), packaged by
+					    harshit403-pixel/reveal-cursors. Loads after everything else; runs only on click. */}
+					<Script src="/swarm-cursors.js" strategy="lazyOnload" data-trigger="button" data-position="bottom-right" />
 				</Flex>
 			</Flex>
 		</NextIntlClientProvider>
