@@ -145,7 +145,6 @@ export default function About(
                             <Flex
                                 className={styles.blockAlign}
                                 style={{
-                                    backdropFilter: 'blur(var(--static-space-1))',
                                     border: '1px solid var(--brand-alpha-medium)',
                                     width: 'fit-content'
                                 }}
@@ -207,7 +206,7 @@ export default function About(
                         </Flex>
                     )}
 
-                    <Heading as="h2" variant="display-strong-s" marginBottom="m">About Me</Heading>
+                    <Heading as="h2" variant="display-strong-s" marginBottom="m">About me</Heading>
                     <Flex
                         fillWidth direction="column"
                         radius="l"

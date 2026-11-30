@@ -86,7 +86,7 @@ export default function Work(
                 variant="display-strong-s"
                 marginBottom="l"
                 paddingX="l">
-                {work.title}
+                Projects
             </Heading>
             <Projects locale={locale} />
         </Flex>

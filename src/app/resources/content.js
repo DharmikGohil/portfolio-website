@@ -15,7 +15,7 @@ const person = {
 const contact = {
     display: true,
     title: <>Get in touch with me</>,
-    description: <>Have a project in mind, want to collaborate, or just want to say hello? I'd love to hear from you! Fill out the form below and I'll get back to you as soon as possible.</>,
+    description: <>Have a project in mind, want to collaborate, or just want to say hello? Fill out the form below and I'll get back to you as soon as I can.</>,
     email: 'dharmikgohil.dev@gmail.com'
 }
 
@@ -82,7 +82,7 @@ const about = {
     },
     work: {
         display: true,
-        title: 'Work Experience',
+        title: 'Work experience',
         experiences: [
             {
                 company: 'AvestaLabs.ai',
@@ -165,7 +165,7 @@ const about = {
     },
     technical: {
         display: true,
-        title: 'Technical Skills',
+        title: 'Technical skills',
         skills: [
             {
                 title: 'GenAI & LLMOps',
@@ -215,7 +215,7 @@ const about = {
     },
     challenges: {
         display: true,
-        title: 'Technical Challenges & Solutions',
+        title: 'Technical challenges and solutions',
         cases: [
             {
                 title: 'Self-Improving Agent Pipeline',
@@ -229,7 +229,7 @@ const about = {
     },
     learning: {
         display: true,
-        title: 'Learning & Growth',
+        title: 'Learning and growth',
         items: [
             'Currently reading: Designing Data-Intensive Applications',
             'Exploring: LLM fine-tuning, LLMOps, multi-agent systems, and model evaluation'
@@ -237,7 +237,7 @@ const about = {
     },
     professional: {
         display: true,
-        title: 'Professional Development',
+        title: 'Professional development',
         items: [
             'Architecting production-grade RAG and multi-agent platforms',
             'Building LLMOps pipelines for serving, evaluation, and monitoring',

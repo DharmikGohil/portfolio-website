@@ -4,7 +4,7 @@
     },
     "contact": {
         "title": "Get in touch with me",
-        "description": "Have a project in mind, want to collaborate, or just want to say hello? I'd love to hear from you! Fill out the form below and I'll get back to you as soon as possible.",
+        "description": "Have a project in mind, want to collaborate, or just want to say hello? Fill out the form below and I'll get back to you as soon as I can.",
         "button": "Send Message"
     },
     "home": {
@@ -23,7 +23,7 @@
             "description": "I'm a Software Engineer specializing in Backend Development, AI Infrastructure, and Serverless Architecture. Passionate about building scalable, intelligent systems that bridge data engineering and applied AI. Currently at AvestaLabs, I've architected and contributed to multiple Generative AI, RAG, and data ingestion platforms, leveraging AWS (Lambda, Step Functions, S3, OpenSearch) and LLMs (OpenAI, Gemini) to power production-grade AI workflows. I recently co-led the development of Ingestiq.ai, a unified data ingestion and semantic search platform that transforms unstructured sources into AI-ready datasets using RAG, LLMs, and vector search."
         },
         "work": {
-            "title": "Work Experience",
+            "title": "Work experience",
             "experiences": {
                 "AvestaLabs.ai": {
                     "timeframe": "Jul 2025 - Present",
@@ -54,7 +54,7 @@
             }
         },
         "technical": {
-            "title": "Technical Skills",
+            "title": "Technical skills",
             "skills": {
                 "Backend": {
                     "description": "Node.js, TypeScript, Express.js"

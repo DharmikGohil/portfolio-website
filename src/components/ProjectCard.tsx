@@ -1,6 +1,6 @@
 "use client";
 
-import { AvatarGroup, Flex, Heading, RevealFx, SmartImage, SmartLink, Text } from "@/once-ui/components";
+import { Flex, Heading, RevealFx, SmartImage, SmartLink, Text } from "@/once-ui/components";
 import { useEffect, useState } from "react";
 import { useTranslations } from 'next-intl';
 
@@ -112,16 +112,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                         </Heading>
                     </Flex>
                 )}
-                {(avatars?.length > 0 || description?.trim() || content?.trim()) && (
+                {(description?.trim() || content?.trim()) && (
                     <Flex
                         flex={7} direction="column"
                         gap="12">
-                        {avatars?.length > 0 && (
-                            <AvatarGroup
-                                avatars={avatars}
-                                size="m"
-                                reverseOrder/>
-                        )}
                         {description?.trim() && (
                             <Text
                                 wrap="balance"
