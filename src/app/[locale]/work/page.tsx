@@ -1,4 +1,5 @@
 import { getPosts } from '@/app/utils/utils';
+import { jsonLd, breadcrumbSchema, SITE, PERSON_ID } from '@/app/utils/schema';
 import { ProjectList } from '@/components/site/Blocks';
 import styles from '@/components/site/Site.module.scss';
 import { baseURL, renderContent } from '@/app/resources';
@@ -26,7 +27,7 @@ export async function generateMetadata(
             title,
             description,
             type: 'website',
-            url: `https://${baseURL}/${locale}/work/`,
+            url: `https://${baseURL}/work`,
             images: [
                 {
                     url: ogImage,
@@ -50,34 +51,32 @@ export default function Work(
     let allProjects = getPosts(['src', 'app', '[locale]', 'work', 'projects', locale]);
 
     const t = useTranslations();
-    const { person, work } = renderContent(t);
+    const { work } = renderContent(t);
 
     return (
         <div className={styles.column} style={{ gap: 40 }}>
             <script
                 type="application/ld+json"
                 suppressHydrationWarning
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        '@context': 'https://schema.org',
+                dangerouslySetInnerHTML={jsonLd(
+                    {
                         '@type': 'CollectionPage',
-                        headline: work.title,
+                        name: work.title,
                         description: work.description,
-                        url: `https://${baseURL}/projects`,
-                        image: `${baseURL}/og?title=Design%20Projects`,
-                        author: {
-                            '@type': 'Person',
-                            name: person.name,
+                        url: `${SITE}/work`,
+                        author: { '@id': PERSON_ID },
+                        mainEntity: {
+                            '@type': 'ItemList',
+                            itemListElement: allProjects.map((project, i) => ({
+                                '@type': 'ListItem',
+                                position: i + 1,
+                                url: `${SITE}/work/${project.slug}`,
+                                name: project.metadata.title,
+                            })),
                         },
-                        hasPart: allProjects.map(project => ({
-                            '@type': 'CreativeWork',
-                            headline: project.metadata.title,
-                            description: project.metadata.summary,
-                            url: `https://${baseURL}/projects/${project.slug}`,
-                            image: `${baseURL}/${project.metadata.image}`,
-                        })),
-                    }),
-                }}
+                    },
+                    breadcrumbSchema([['Projects', '/work']]),
+                )}
             />
             <header>
                 <h1 className={styles.pageTitle}>Projects</h1>

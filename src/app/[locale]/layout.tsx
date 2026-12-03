@@ -3,7 +3,7 @@ import "@/once-ui/tokens/index.scss";
 
 import classNames from 'classnames';
 
-import { Footer, Header, RouteGuard } from "@/components";
+import { Footer, Header } from "@/components";
 import { baseURL, effects, style } from '@/app/resources'
 
 import { Inter, Source_Code_Pro } from 'next/font/google';
@@ -27,20 +27,30 @@ export async function generateMetadata(
 	const { person, home } = renderContent(t);
 
 	return {
-		metadataBase: new URL(`https://${baseURL}/${locale}`),
-		title: home.title,
+		metadataBase: new URL(`https://${baseURL}`),
+		title: {
+			default: home.title,
+			template: `%s | ${person.name}`,
+		},
 		description: home.description,
+		applicationName: person.name,
+		authors: [{ name: person.name, url: `https://${baseURL}` }],
+		creator: person.name,
 		icons: {
 			icon: '/favicon.ico',
 			apple: '/apple-touch-icon.png',
 		},
 		openGraph: {
-			title: `${person.firstName}'s Portfolio`,
-			description: 'Portfolio website showcasing my work.',
-			url: baseURL,
-			siteName: `${person.firstName}'s Portfolio`,
+			title: home.title,
+			description: home.description,
+			url: `https://${baseURL}`,
+			siteName: person.name,
 			locale: 'en_US',
 			type: 'website',
+		},
+		twitter: {
+			card: 'summary_large_image',
+			creator: '@dharmikgohil_',
 		},
 		robots: {
 			index: true,
@@ -52,9 +62,6 @@ export async function generateMetadata(
 				'max-image-preview': 'large',
 				'max-snippet': -1,
 			},
-		},
-		verification: {
-			google: 'your-google-verification-code', // Replace with actual code when available
 		},
 	}
 };
@@ -139,9 +146,7 @@ export default async function RootLayout({
 						<Flex
 							justifyContent="center"
 							fillWidth minHeight="0">
-							<RouteGuard>
-								{children}
-							</RouteGuard>
+							{children}
 						</Flex>
 					</Flex>
 					<Footer />

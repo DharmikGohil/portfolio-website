@@ -6,6 +6,7 @@ import { baseURL, routes, renderContent } from '@/app/resources';
 import { ContactForm } from '@/components';
 import dynamic from 'next/dynamic';
 import { getPosts } from '@/app/utils/utils';
+import { jsonLd, personSchema, websiteSchema, SITE, PERSON_ID, WEBSITE_ID } from '@/app/utils/schema';
 import { Section, ProjectList, PostList } from '@/components/site/Blocks';
 import { StackMarquee } from '@/components/site/StackMarquee';
 import { ExperienceTimeline, EducationList } from '@/components/site/Resume';
@@ -28,7 +29,7 @@ export async function generateMetadata(
 	const ogImage = `https://${baseURL}/og?title=${encodeURIComponent(title)}`;
 
 	return {
-		title,
+		title: { absolute: title },
 		description,
 		alternates: {
 			canonical: `https://${baseURL}`,
@@ -36,8 +37,10 @@ export async function generateMetadata(
 		openGraph: {
 			title,
 			description,
-			type: 'website',
-			url: `https://${baseURL}/${locale}`,
+			type: 'profile',
+			firstName: 'Dharmik',
+			lastName: 'Gohil',
+			url: `https://${baseURL}`,
 			images: [
 				{
 					url: ogImage,
@@ -68,21 +71,19 @@ export default function Home(
 			<script
 				type="application/ld+json"
 				suppressHydrationWarning
-				dangerouslySetInnerHTML={{
-					__html: JSON.stringify({
-						'@context': 'https://schema.org',
-						'@type': 'WebPage',
+				dangerouslySetInnerHTML={jsonLd(
+					websiteSchema(person),
+					personSchema(person, social),
+					{
+						'@type': 'ProfilePage',
+						'@id': `${SITE}/#profile`,
+						url: SITE,
 						name: home.title,
 						description: home.description,
-						url: `https://${baseURL}`,
-						image: `https://${baseURL}/og?title=${encodeURIComponent(home.title)}`,
-						publisher: {
-							'@type': 'Person',
-							name: person.name,
-							image: { '@type': 'ImageObject', url: `https://${baseURL}${person.avatar}` },
-						},
-					}),
-				}}
+						isPartOf: { '@id': WEBSITE_ID },
+						mainEntity: { '@id': PERSON_ID },
+					},
+				)}
 			/>
 
 			<header className={styles.intro}>

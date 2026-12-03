@@ -14,6 +14,9 @@ type Metadata = {
     publishedAt: string;
     summary: string;
     subtitle?: string;
+    seoTitle?: string;
+    description?: string;
+    updatedAt?: string;
     medium?: string;
     github?: string;
     live?: string;
@@ -47,6 +50,9 @@ function readMDXFile(filePath: string) {
         publishedAt: data.publishedAt,
         summary: data.summary || '',
         subtitle: data.subtitle || '',
+        seoTitle: data.seoTitle || '',
+        description: data.description || '',
+        updatedAt: data.updatedAt || '',
         medium: data.medium || '',
         github: data.github || '',
         live: data.live || '',

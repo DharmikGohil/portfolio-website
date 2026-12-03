@@ -5,11 +5,11 @@ import Link from 'next/link'
 import { FaGithub } from 'react-icons/fa6'
 import { splitTitle } from '@/components/site/Blocks'
 import styles from '@/components/site/Site.module.scss'
-import { baseURL, renderContent } from '@/app/resources';
+import { baseURL } from '@/app/resources';
 import { routing } from '@/i18n/routing';
 import { unstable_setRequestLocale } from 'next-intl/server';
-import { useTranslations } from 'next-intl';
 import ScrollToHash from '@/components/ScrollToHash';
+import { jsonLd, breadcrumbSchema, SITE, PERSON_ID } from '@/app/utils/schema';
 
 interface WorkParams {
 	params: {
@@ -47,9 +47,7 @@ export function generateMetadata({ params: { slug, locale } }: WorkParams) {
 		title,
 		publishedAt: publishedTime,
 		summary: description,
-		images,
 		image,
-		team,
 	} = post.metadata
 	let ogImage = image
 		? `https://${baseURL}${image}`
@@ -61,14 +59,12 @@ export function generateMetadata({ params: { slug, locale } }: WorkParams) {
 		alternates: {
 			canonical: `https://${baseURL}/work/${post.slug}`,
 		},
-		images,
-		team,
 		openGraph: {
 			title,
 			description,
 			type: 'article',
 			publishedTime,
-			url: `https://${baseURL}/${locale}/work/${post.slug}`,
+			url: `https://${baseURL}/work/${post.slug}`,
 			images: [
 				{
 					url: ogImage,
@@ -92,9 +88,7 @@ export default function Project({ params }: WorkParams) {
 		notFound()
 	}
 
-	const t = useTranslations();
-	const { person } = renderContent(t);
-
+	
 	const { name, tagline } = splitTitle(post.metadata.title);
 	const cover = post.metadata.image || post.metadata.images?.[0];
 
@@ -103,19 +97,25 @@ export default function Project({ params }: WorkParams) {
 			<script
 				type="application/ld+json"
 				suppressHydrationWarning
-				dangerouslySetInnerHTML={{
-					__html: JSON.stringify({
-						'@context': 'https://schema.org',
+				dangerouslySetInnerHTML={jsonLd(
+					{
 						'@type': 'SoftwareSourceCode',
+						'@id': `${SITE}/work/${post.slug}#project`,
 						name,
 						description: post.metadata.summary,
 						codeRepository: post.metadata.github || undefined,
 						programmingLanguage: post.metadata.stack,
-						image: cover ? `https://${baseURL}${cover}` : undefined,
-						url: `https://${baseURL}/${params.locale}/work/${post.slug}`,
-						author: { '@type': 'Person', name: person.name },
-					}),
-				}}
+						image: cover ? `${SITE}${cover}` : undefined,
+						url: `${SITE}/work/${post.slug}`,
+						dateCreated: post.metadata.publishedAt,
+						author: { '@id': PERSON_ID },
+						...(post.metadata.live ? { sameAs: post.metadata.live } : {}),
+					},
+					breadcrumbSchema([
+						['Projects', '/work'],
+						[name, `/work/${post.slug}`],
+					]),
+				)}
 			/>
 			<Link href={`/${params.locale}/work`} className={styles.sectionAction}>← Projects</Link>
 			<header style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

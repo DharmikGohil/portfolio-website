@@ -1,14 +1,15 @@
 import React from 'react';
 import { unstable_setRequestLocale } from 'next-intl/server';
 import { baseURL } from '@/app/resources';
+import { jsonLd, breadcrumbSchema, SITE, PERSON_ID } from '@/app/utils/schema';
 import { resources, resourceCategories } from '@/app/resources/helpful';
 import ResourceLibrary from '@/components/site/ResourceLibrary';
 import site from '@/components/site/Site.module.scss';
 import styles from '@/components/site/Resources.module.scss';
 
-const title = 'Helpful Stuff';
+const title = 'Helpful Stuff: AI Engineering Resources';
 const description =
-    'The guides, courses, papers and tools I keep coming back to as an AI engineer: agents, RAG, evals, ML foundations and system design.';
+    'A hand-checked library of the best guides, courses, papers and tools for AI engineers: AI agents, RAG, LLM evals, ML foundations and system design.';
 
 export function generateMetadata({ params: { locale } }: { params: { locale: string } }) {
     const ogImage = `https://${baseURL}/og?title=${encodeURIComponent(title)}`;
@@ -16,7 +17,7 @@ export function generateMetadata({ params: { locale } }: { params: { locale: str
         title,
         description,
         alternates: { canonical: `https://${baseURL}/helpful-stuff` },
-        openGraph: { title, description, type: 'website', url: `https://${baseURL}/${locale}/helpful-stuff`, images: [{ url: ogImage }] },
+        openGraph: { title, description, type: 'website', url: `https://${baseURL}/helpful-stuff`, images: [{ url: ogImage }] },
         twitter: { card: 'summary_large_image', title, description, images: [ogImage] },
     };
 }
@@ -29,6 +30,25 @@ export default function HelpfulStuffPage({ params: { locale } }: { params: { loc
 
     return (
         <div className={site.column} style={{ gap: 48 }}>
+            <script
+                type="application/ld+json"
+                suppressHydrationWarning
+                dangerouslySetInnerHTML={jsonLd(
+                    {
+                        '@type': 'CollectionPage',
+                        name: title,
+                        description,
+                        url: `${SITE}/helpful-stuff`,
+                        author: { '@id': PERSON_ID },
+                        mainEntity: {
+                            '@type': 'ItemList',
+                            numberOfItems: resources.length,
+                            itemListElement: resources.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.title, url: r.link })),
+                        },
+                    },
+                    breadcrumbSchema([['Helpful Stuff', '/helpful-stuff']]),
+                )}
+            />
             <header>
                 <h1 className={site.pageTitle}>Helpful Stuff</h1>
                 <p className={site.pageLead}>

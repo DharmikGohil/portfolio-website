@@ -19,6 +19,11 @@ interface ToasterProps {
 const Toaster: React.FC<ToasterProps> = ({
     toasts,
     removeToast }) => {
+    // The portal targets document.body, which only exists in the browser.
+    const [mounted, setMounted] = React.useState(false);
+    React.useEffect(() => setMounted(true), []);
+    if (!mounted) return null;
+
     return createPortal(
         <Flex
             zIndex={11}

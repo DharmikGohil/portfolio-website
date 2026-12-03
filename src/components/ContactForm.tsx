@@ -110,7 +110,7 @@ export const ContactForm = (
             fillWidth padding="l" radius="l" marginBottom="m"
             direction="column"
             border="neutral-weak" borderStyle="solid-1">
-            <Heading style={{ position: 'relative' }}
+            <Heading as="h2" style={{ position: 'relative' }}
                 marginBottom="8"
                 variant="heading-strong-m">
                 {contact.title}

@@ -1,4 +1,5 @@
 import { getPosts } from '@/app/utils/utils';
+import { jsonLd, breadcrumbSchema, SITE, PERSON_ID } from '@/app/utils/schema';
 import { PostList } from '@/components/site/Blocks';
 import styles from '@/components/site/Site.module.scss';
 import { baseURL, renderContent } from '@/app/resources'
@@ -26,7 +27,7 @@ export async function generateMetadata(
 			title,
 			description,
 			type: 'website',
-			url: `https://${baseURL}/${locale}/blog`,
+			url: `https://${baseURL}/blog`,
 			images: [
 				{
 					url: ogImage,
@@ -49,24 +50,30 @@ export default function Blog(
 	unstable_setRequestLocale(locale);
 
 	const t = useTranslations();
-	const { person, blog } = renderContent(t);
+	const { blog } = renderContent(t);
 	const posts = getPosts(['src', 'app', '[locale]', 'blog', 'posts', locale]);
 	return (
 		<div className={styles.column} style={{ gap: 40 }}>
 			<script
 				type="application/ld+json"
 				suppressHydrationWarning
-				dangerouslySetInnerHTML={{
-					__html: JSON.stringify({
-						'@context': 'https://schema.org',
+				dangerouslySetInnerHTML={jsonLd(
+					{
 						'@type': 'Blog',
-						headline: blog.title,
+						name: blog.title,
 						description: blog.description,
-						url: `https://${baseURL}/blog`,
-						image: `https://${baseURL}/og?title=${encodeURIComponent(blog.title)}`,
-						author: { '@type': 'Person', name: person.name },
-					}),
-				}}
+						url: `${SITE}/blog`,
+						author: { '@id': PERSON_ID },
+						blogPost: posts.map((post) => ({
+							'@type': 'BlogPosting',
+							headline: post.metadata.title,
+							url: `${SITE}/blog/${post.slug}`,
+							datePublished: post.metadata.publishedAt,
+							author: { '@id': PERSON_ID },
+						})),
+					},
+					breadcrumbSchema([['Blog', '/blog']]),
+				)}
 			/>
 			<header>
 				<h1 className={styles.pageTitle}>Writing</h1>

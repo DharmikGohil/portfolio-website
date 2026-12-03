@@ -33,7 +33,7 @@ const social = [
     {
         name: 'LeetCode',
         icon: 'leetcode',
-        link: 'http://leetcode.com/dharmikgohil',
+        link: 'https://leetcode.com/dharmikgohil',
     },
     {
         name: 'Medium',
@@ -48,7 +48,7 @@ const social = [
     {
         name: 'Twitter',
         icon: 'x',
-        link: 'http://x.com/dharmikgohil_',
+        link: 'https://x.com/dharmikgohil_',
     },
 ]
 
@@ -253,14 +253,14 @@ const about = {
 
 const blog = {
     label: 'Blog',
-    title: 'Blog | GenAI, LLMOps & AI Engineering Insights',
-    description: `Technical articles by ${person.name} on GenAI applications, RAG pipelines, LLMOps, multi-agent systems, and building scalable AI systems.`
+    title: 'Blog: RAG, AI Agents & System Design',
+    description: `Articles by ${person.name}, AI Product Engineer, on building RAG pipelines and AI agents in production, web scraping for RAG, LLM-based chunking, system design and Python for AI engineers.`
 }
 
 const work = {
     label: 'Work',
-    title: 'Projects | GenAI & AI Engineering Portfolio',
-    description: `Explore ${person.name}'s portfolio of GenAI and AI engineering projects including IngestIQ.ai, Sentient-SDK, RAG systems, and Text2SQL pipelines.`
+    title: 'AI Engineering Projects',
+    description: `Open-source AI engineering projects by ${person.name}: LLM-assisted trading research, a RAG evaluation SDK, an OpenAI- and Anthropic-compatible gateway for Kiro, AI agents paying over UPI and more, all with public source code.`
 }
 
 const helpfulStuff = {
