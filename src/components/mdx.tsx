@@ -104,7 +104,13 @@ function createHeading(level: 1 | 2 | 3 | 4 | 5 | 6) {
 }
 
 function createParagraph({ children }: TextProps) {
-    return <p className="article-p">{children}</p>;
+    // Markdown wraps a standalone image in a paragraph, but a <figure> inside a <p> is invalid HTML
+    // and breaks hydration, so those paragraphs render as a <div>.
+    const hasFigure = React.Children.toArray(children).some(
+        (child) => React.isValidElement(child) && child.type === createImage,
+    );
+    const Tag = hasFigure ? 'div' : 'p';
+    return <Tag className="article-p">{children}</Tag>;
 };
 
 const components = {
