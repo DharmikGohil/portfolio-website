@@ -16,7 +16,7 @@ const contact = {
     display: true,
     title: <>Let&apos;s talk</>,
     description: <>I&apos;m always happy to connect with engineers, researchers and founders building ambitious AI products. Send a note and I&apos;ll get back to you.</>,
-    email: 'dharmikgohil.dev@gmail.com'
+    email: 'mail@dharmikgohil.com'
 }
 
 const social = [
@@ -43,7 +43,7 @@ const social = [
     {
         name: 'Email',
         icon: 'email',
-        link: 'mailto:dharmikgohil.dev@gmail.com',
+        link: 'mailto:mail@dharmikgohil.com',
     },
     {
         name: 'Twitter',
