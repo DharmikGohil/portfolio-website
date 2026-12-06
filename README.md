@@ -1,134 +1,56 @@
-# Dharmik Gohil - Portfolio Website
+# Dharmik Gohil, portfolio
 
-A modern, clean, and minimal portfolio website showcasing my work as a Backend + Data + AI Engineer.
+Personal site of Dharmik Gohil, AI Product Engineer. Agentic RAG, multi-agent workflows and the evals that prove they work.
 
-## 🚀 Features
+The whole interface is built on **[Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)**: WebGL2 glass that refracts what sits behind it, with a CSS fallback where WebGL2 is missing.
 
-- **Modern Design**: Clean, minimal interface with subtle animations
-- **Responsive**: Optimized for all devices and screen sizes
-- **Performance**: Fast loading with Next.js and optimized assets
-- **SEO Optimized**: Proper meta tags, structured data, and Open Graph
-- **Internationalization**: Support for multiple languages (currently English)
-- **Blog**: Technical writing about backend engineering and system design
-- **Project Showcase**: Detailed case studies of my work
+## Stack
 
-## 🛠️ Tech Stack
+- Next.js 15 (App Router), React 19, TypeScript
+- Tailwind CSS v4
+- Liquid Glass UI (`src/components/liquid-glass/`, copied verbatim, MIT) on `@ui-sdk/core` / `@ui-sdk/react`
+- MDX posts and case studies (`next-mdx-remote`), Prism highlighting on the server
+- next-intl, Hugeicons, Resend (contact form), Vercel Analytics
 
-- **Framework**: Next.js 14 with App Router
-- **Language**: TypeScript
-- **Styling**: SCSS with custom design system (Once UI)
-- **Content**: MDX for blog posts and project pages
-- **Deployment**: Vercel
+## Where the glass is
 
-## 📁 Project Structure
+| Component | Used for |
+| --- | --- |
+| GlassLens | The header dock: one lens travels between pages |
+| GlassSlideToConfirm | "Slide to see my work" in the hero, which sweeps the page to /work |
+| GlassButton / GlassButtonGroup | Header search and theme toggle, project actions, socials toolbar |
+| GlassCard | "Now" widgets over a wallpaper, resource picks, the skills stage |
+| GlassAccordion (tiles) | Working principles |
+| GlassTabs | Experience roles, project and post filters, GitHub accounts |
+| GlassBadge | Live / npm / Docs and "New" badges |
+| GlassSearch | The ⌘K command palette and the resource library |
+| GlassSelect | Resource category filter |
+| GlassDialog + GlassToaster | Contact form, with toast.promise while sending |
+| GlassActionButton | Copy email (one per screen) |
+| GlassMenu | Phone navigation |
+| GlassDropdownMenu, GlassPopover, RangeSlider, Switch | The article dock: share, reading size, serif text |
+| sweepPage / pullPage / band theme turn | Page and theme transitions |
+
+## Structure
 
 ```
 src/
-├── app/                    # Next.js App Router
-│   ├── [locale]/          # Internationalized routes
-│   │   ├── about/         # About page
-│   │   ├── blog/          # Blog section
-│   │   ├── work/          # Projects showcase
-│   │   └── gallery/       # Photo gallery
-├── components/            # Reusable components
-├── once-ui/              # Custom design system
-└── resources/            # Content and configuration
+├── app/[locale]/           # Home, work, blog, helpful-stuff, not-found
+│   ├── blog/posts/en/      # Posts (MDX)
+│   └── work/projects/en/   # Case studies (MDX)
+├── app/resources/          # Content and config
+├── components/liquid-glass # The kit (do not edit; customise via props/className)
+├── components/site/        # Header, footer, palette, theme, chrome
+├── components/home/        # Home sections
+└── components/article/     # MDX rendering, table of contents, article dock
 ```
 
-## 🎨 Design System
+## Development
 
-The portfolio uses a custom design system with:
-- **Color Scheme**: Modern blue/indigo palette
-- **Typography**: Inter font family
-- **Spacing**: Consistent spacing scale
-- **Components**: Reusable UI components
-- **Animations**: Subtle micro-interactions
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build
+```
 
-## 📝 Content
-
-### Personal Information
-- **Name**: Dharmik Gohil
-- **Role**: Backend + Data + AI Engineer
-- **Location**: Ahmedabad, Gujarat, India
-- **Focus**: System design, RAG chatbots, scalable architectures
-
-### Work Experience
-- **Avesta Technologies** (Apr 2025 - Present): Backend AI Software Engineer
-- **Avesta Technologies** (Jul 2024 - Apr 2025): Backend Developer Intern
-
-### Education
-- **Vishwakarma Government Engineering College**: B.E. Computer Engineering (CGPA: 8.37/10)
-- **Shree Swaminarayan Gurukul**: 12th Science (82.16%) | 10th Standard (94.17%)
-
-### Projects Showcased
-1. **Google Foobar Challenge**: Algorithm solutions in Python
-2. **Secure Login System**: PHP/MySQL authentication system
-3. **MovieMania**: Full-stack Node.js/Express application
-4. **Binary Tree Traversal**: JavaScript algorithm implementations
-
-## 🚀 Getting Started
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/dharmikgohil/portfolio-website.git
-   cd portfolio-website
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Run development server**
-   ```bash
-   npm run dev
-   ```
-
-4. **Open in browser**
-   ```
-   http://localhost:3000
-   ```
-
-## 📦 Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
-
-## 🎯 Key Improvements Made
-
-### Design & UX
-- ✅ Modern blue color scheme replacing emerald
-- ✅ Simplified header without time/location display
-- ✅ Cleaner footer with minimal branding
-- ✅ Reduced animation complexity for better performance
-- ✅ Improved typography and spacing
-
-### Content & Personalization
-- ✅ Updated personal information with real details
-- ✅ Added actual work experience and education
-- ✅ Created real project pages based on GitHub repositories
-- ✅ Added technical blog post about system design
-- ✅ Updated social media links
-
-### Technical Improvements
-- ✅ Simplified component structure
-- ✅ Reduced visual effects for cleaner look
-- ✅ Updated base URL to actual domain
-- ✅ Improved project card design
-- ✅ Better responsive design
-
-## 🌐 Live Site
-
-Visit the live portfolio at: [dharmikgohil.vercel.app](https://dharmikgohil.vercel.app)
-
-## 📞 Contact
-
-- **Email**: dharmikgohil.dev@gmail.com
-- **LinkedIn**: [linkedin.com/in/dharmikgohil](https://linkedin.com/in/dharmikgohil)
-- **GitHub**: [github.com/dharmikgohil](https://github.com/dharmikgohil)
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
+Content lives in `src/app/resources/content.js` and the MDX folders above.

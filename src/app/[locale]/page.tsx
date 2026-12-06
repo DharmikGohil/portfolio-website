@@ -1,157 +1,263 @@
-import React from 'react';
+import { setRequestLocale } from 'next-intl/server';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowRight02Icon } from '@hugeicons/core-free-icons';
 
-
-
-import { baseURL, routes, renderContent } from '@/app/resources';
-import { ContactForm } from '@/components';
-import dynamic from 'next/dynamic';
+import { about, baseURL, home, person, social } from '@/app/resources';
 import { getPosts } from '@/app/utils/utils';
+import { formatShort, readingTime, sortPosts, sortProjects } from '@/app/utils/format';
+import { formatDuration, monthsIn, tidy } from '@/app/utils/dates';
 import { jsonLd, personSchema, websiteSchema, SITE, PERSON_ID, WEBSITE_ID } from '@/app/utils/schema';
-import { Section, ProjectList, PostList } from '@/components/site/Blocks';
-import { StackMarquee } from '@/components/site/StackMarquee';
-import { ExperienceTimeline, EducationList } from '@/components/site/Resume';
-import { SocialLinks } from '@/components/site/SocialLinks';
-import styles from '@/components/site/Site.module.scss';
-const CodingActivity = dynamic(() => import('@/components/site/CodingActivity'));
-import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { useTranslations } from 'next-intl';
+import { FrameSection, GlassGrid, SectionHead, at, column } from '@/components/site/chrome';
+import { Reveal } from '@/components/site/Reveal';
+import { Socials } from '@/components/site/Socials';
+import { HeroSlide } from '@/components/home/HeroSlide';
+import { NowWidgets } from '@/components/home/NowWidgets';
+import { Principles } from '@/components/home/Principles';
+import { ExperienceTabs, type Role } from '@/components/home/ExperienceTabs';
+import { ProjectCard } from '@/components/home/ProjectCard';
+import { SkillsStage } from '@/components/home/SkillsStage';
+import { PostRows } from '@/components/home/PostRows';
+import { CodingActivity } from '@/components/home/CodingActivity';
+import { Contact } from '@/components/home/Contact';
+import { GlassLink } from '@/components/site/GlassLink';
 
 // Re-render daily so "Present" durations stay current.
 export const revalidate = 86400;
 
-export async function generateMetadata(
-	{ params: { locale } }: { params: { locale: string } }
-) {
-	const t = await getTranslations({ locale });
-	const { home } = renderContent(t);
+export async function generateMetadata() {
 	const title = home.title;
 	const description = home.description;
 	const ogImage = `https://${baseURL}/og?title=${encodeURIComponent(title)}`;
-
 	return {
 		title: { absolute: title },
 		description,
-		alternates: {
-			canonical: `https://${baseURL}`,
-		},
-		openGraph: {
-			title,
-			description,
-			type: 'profile',
-			firstName: 'Dharmik',
-			lastName: 'Gohil',
-			url: `https://${baseURL}`,
-			images: [
-				{
-					url: ogImage,
-					alt: title,
-				},
-			],
-		},
-		twitter: {
-			card: 'summary_large_image',
-			title,
-			description,
-			images: [ogImage],
-		},
+		alternates: { canonical: `https://${baseURL}` },
+		openGraph: { title, description, type: 'profile', firstName: 'Dharmik', lastName: 'Gohil', url: `https://${baseURL}`, images: [{ url: ogImage, alt: title }] },
+		twitter: { card: 'summary_large_image', title, description, images: [ogImage] },
 	};
 }
 
-export default function Home(
-	{ params: { locale } }: { params: { locale: string } }
-) {
-	unstable_setRequestLocale(locale);
-	const t = useTranslations();
-	const { home, about, person, contact, social } = renderContent(t);
-	const projects = getPosts(['src', 'app', '[locale]', 'work', 'projects', locale]);
-	const posts = getPosts(['src', 'app', '[locale]', 'blog', 'posts', locale]);
+const TABS: Record<string, string> = { 'AI Engineer, Product & AI Infrastructure': 'Avesta Labs', 'Backend Software Engineer': 'AvestaHQ', 'Software Engineer Intern': 'Internship' };
+
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+	const { locale } = await params;
+	setRequestLocale(locale);
+	const projects = sortProjects(getPosts(['src', 'app', '[locale]', 'work', 'projects', locale]));
+	const posts = sortPosts(getPosts(['src', 'app', '[locale]', 'blog', 'posts', locale]));
+	const latest = posts[0];
+
+	const roles: Role[] = about.work.experiences.map((e, i) => ({
+		key: `${i}`,
+		tab: TABS[e.role] ?? e.company,
+		company: e.company,
+		companyUrl: e.companyUrl,
+		logo: e.logo,
+		role: e.role,
+		type: e.type,
+		timeframe: tidy(e.timeframe),
+		duration: formatDuration(monthsIn(e.timeframe)),
+		location: e.location,
+		achievements: e.achievements,
+		techStack: e.techStack,
+	}));
+	const school = about.studies.institutions[0];
 
 	return (
-		<div className={styles.column}>
+		<>
 			<script
 				type="application/ld+json"
 				suppressHydrationWarning
-				dangerouslySetInnerHTML={jsonLd(
-					websiteSchema(person),
-					personSchema(person, social),
-					{
-						'@type': 'ProfilePage',
-						'@id': `${SITE}/#profile`,
-						url: SITE,
-						name: home.title,
-						description: home.description,
-						isPartOf: { '@id': WEBSITE_ID },
-						mainEntity: { '@id': PERSON_ID },
-					},
-				)}
+				dangerouslySetInnerHTML={jsonLd(websiteSchema(person), personSchema(person, social), {
+					'@type': 'ProfilePage',
+					'@id': `${SITE}/#profile`,
+					url: SITE,
+					name: home.title,
+					description: home.description,
+					isPartOf: { '@id': WEBSITE_ID },
+					mainEntity: { '@id': PERSON_ID },
+				})}
 			/>
 
-			<header className={styles.intro}>
-				<div className={styles.introTop}>
-					<img className={styles.avatar} src={person.avatar} alt="" width={64} height={64} />
-					<div>
-						<h1 className={styles.name}>{person.name}</h1>
-						<span className={styles.status}>
-							<span className={styles.dot} aria-hidden />
-							AI Product Engineer at
-							<a className={styles.orgLink} href="https://avestalabs.ai" target="_blank" rel="noreferrer">
-								<img src="/images/logos/avestalabs.png" alt="" width={16} height={16} />
-								Avesta Labs
-							</a>
-							· {person.location}
-						</span>
+			{/* ── Hero: one promise, then the glass ── */}
+			<section className="relative overflow-hidden" aria-labelledby="hero-title">
+				<div className={`${column}`}>
+					<div className="relative isolate flex min-h-[max(640px,100svh)] flex-col items-center justify-center px-4 pt-32 pb-24 text-center sm:px-6">
+						<p className="enter inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-border bg-surface/60 py-1.5 pr-4 pl-1.5 text-ui text-muted-foreground" style={at(0.2, '12px')}>
+							<img src={person.avatar} alt="" width={24} height={24} className="size-6 rounded-full object-cover" />
+							<span className="relative flex size-2">
+								<span className="absolute inset-0 animate-ping rounded-full bg-live opacity-60 motion-reduce:hidden" />
+								<span className="relative size-2 rounded-full bg-live" />
+							</span>
+							<span>
+								<span className="font-medium text-foreground">{person.name}</span> · AI Product Engineer at{' '}
+								<a href="https://avestalabs.ai" target="_blank" rel="noreferrer" className="text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground">
+									Avesta Labs
+								</a>
+							</span>
+						</p>
+						<h1 id="hero-title" className="mt-8 max-w-[15ch] text-[44px] leading-[0.98] font-semibold tracking-[-0.045em] text-balance text-foreground sm:text-[clamp(56px,7.4vw,104px)]">
+							<span className="enter -m-6 block p-6" style={at(0.4)}>
+								Agentic AI that holds up <span className="text-muted-foreground">in production.</span>
+							</span>
+						</h1>
+						<p className="enter mt-6 max-w-[46ch] text-lead text-balance text-muted-foreground sm:text-[19px] sm:leading-relaxed" style={at(0.6, '12px')}>
+							{home.headline} Agentic RAG, multi-agent workflows and evaluation, from {person.location.split(',')[0]}.
+						</p>
+						<div className="relative isolate mt-12 flex w-full flex-col items-center gap-10">
+							<GlassGrid cols={17} rows={8} className="enter-fade" />
+							<div className="enter flex w-full justify-center" style={at(0.75, '12px')}>
+								<HeroSlide />
+							</div>
+							<div className="enter flex flex-wrap items-center justify-center gap-3" style={at(0.9, '12px')}>
+								<GlassLink href="/#contact" size="lg" tint={0.3} icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>Get in touch</GlassLink>
+								<Socials size="lg" material="clear" />
+							</div>
+						</div>
 					</div>
 				</div>
-				<p className={styles.headline}>I build agentic AI systems that businesses can rely on in production, and the evals that prove it</p>
-				<SocialLinks social={social} />
-			</header>
+			</section>
 
-			<Section title="Summary" id="summary">
-				<div>
-					<p className={styles.prose}>
-						My work spans agentic RAG, multi-agent workflows and evaluation: turning scattered company knowledge into answers AI agents can act on and trace back to the source. Most recently I co-built <a className={styles.link} href="https://www.ingestiq.ai" target="_blank" rel="noreferrer">IngestIQ.ai</a>, a platform that turns unstructured data into AI-ready knowledge through intelligent parsing, semantic chunking, embeddings, hybrid search and MCP-powered retrieval.
-					</p>
-					<p className={styles.prose}>
-						I work where software engineering meets applied AI. An engineering mindset shapes how these systems are built, so they stay scalable, observable and maintainable, from distributed ingestion pipelines to retrieval and evaluation frameworks. A product mindset shapes why they matter, so what ships is accurate, measurable and worth paying for.
-					</p>
+			{/* ── Now: widgets over a wallpaper ── */}
+			<FrameSection inner="p-2 sm:p-3" labelledBy="now-title">
+				<h2 id="now-title" className="sr-only">
+					Now
+				</h2>
+				<NowWidgets
+					months={monthsIn(about.work.experiences[0].timeframe)}
+					projectCount={projects.length}
+					postCount={posts.length}
+					latest={latest ? { title: latest.metadata.title, href: `/blog/${latest.slug}`, minutes: readingTime(latest.content), date: formatShort(latest.metadata.publishedAt) } : undefined}
+				/>
+			</FrameSection>
+
+			{/* ── 01 Summary ── */}
+			<FrameSection id="summary" inner="px-6 py-24 sm:px-10 md:py-32" labelledBy="summary-title">
+				<div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+					<Reveal className="flex flex-col gap-6">
+						<SectionHead index="01 · Summary" id="summary-title" title={<>Engineering mindset for how it&apos;s built. Product mindset for why.</>} />
+						<p className="text-body leading-relaxed text-pretty text-muted-foreground">
+							My work spans agentic RAG, multi-agent workflows and evaluation: turning scattered company knowledge into answers AI agents can act on and trace back to the source. Most recently I
+							co-built{' '}
+							<a className="text-foreground underline decoration-brand/60 underline-offset-4 hover:decoration-brand" href="https://www.ingestiq.ai" target="_blank" rel="noreferrer">
+								IngestIQ.ai
+							</a>
+							, a platform that turns unstructured data into AI-ready knowledge through intelligent parsing, semantic chunking, embeddings, hybrid search and MCP-powered retrieval.
+						</p>
+						<p className="text-body leading-relaxed text-pretty text-muted-foreground">
+							Systems should stay scalable, observable and maintainable, from distributed ingestion pipelines to retrieval and evaluation frameworks. What ships should be accurate, measurable and
+							worth paying for. Outside work I&apos;m usually trying new foundation models, reading ML papers, reverse engineering developer tools and building side projects.
+						</p>
+					</Reveal>
+					<Reveal delay={0.1}>
+						<Principles />
+					</Reveal>
 				</div>
-				<ul className={styles.lines} style={{ fontSize: 15 }}>
-					<li><strong>Measure before tuning.</strong> An agent gets an eval before it gets a better prompt: LLM-as-a-Judge scores, tracked in MLflow.</li>
-					<li><strong>Break it on purpose.</strong> Synthetic conversations built with HuggingFace models push agents into edge cases.</li>
-					<li><strong>Let failures write the next version.</strong> A refinement loop rewrites agent instructions from eval results. On one launch it replaced 40+ manual test cycles.</li>
-				</ul>
-				<p className={styles.prose}>
-					I use TypeScript most days, but I pick the language and framework that fit the problem instead of sticking to one ecosystem. Outside work I&apos;m usually trying new foundation models, reading ML papers, reverse engineering developer tools, contributing to open source and building side projects.
-				</p>
-			</Section>
+			</FrameSection>
 
-			<Section title="Experience" id="experience">
-				<ExperienceTimeline items={about.work.experiences as any} />
-			</Section>
+			{/* ── 02 Experience ── */}
+			<FrameSection id="experience" inner="px-6 py-24 sm:px-10 md:py-32" labelledBy="experience-title">
+				<Reveal className="flex flex-col gap-12">
+					<SectionHead index="02 · Experience" id="experience-title" title="Where I've shipped" lead="Two years at Avesta, from intern to building its AI platform." />
+					<ExperienceTabs roles={roles} />
+					<div className="flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
+						<div className="flex items-center gap-4">
+							<span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border bg-white">
+								<img src={school.logo} alt="" width={48} height={48} className="size-full object-contain p-1" />
+							</span>
+							<div>
+								<p className="text-body font-semibold text-foreground">{school.name}</p>
+								<p className="text-body-sm text-muted-foreground">{school.degree}</p>
+							</div>
+						</div>
+						<p className="font-mono text-caption text-muted-foreground sm:text-right">
+							{tidy(school.timeframe)}
+							<br />
+							CGPA 8.37 / 10
+						</p>
+					</div>
+				</Reveal>
+			</FrameSection>
 
-			<Section title="Projects" id="projects" action={{ href: `/${locale}/work`, label: 'All projects' }}>
-				<ProjectList projects={projects} locale={locale} />
-			</Section>
+			{/* ── 03 Projects ── */}
+			<FrameSection id="projects" inner="px-3 py-24 sm:px-4 md:py-32" labelledBy="projects-title">
+				<Reveal className="flex flex-col gap-12">
+					<div className="px-3 sm:px-6">
+						<SectionHead
+							index="03 · Projects"
+							id="projects-title"
+							title="Things I built in public"
+							lead="Every one has public source code. Hold a glass button and drag it."
+							action={
+								<GlassLink href="/work" size="lg" tint={0.3} icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>All projects</GlassLink>
+							}
+						/>
+					</div>
+					<div className="grid gap-3 md:grid-cols-2">
+						{projects.slice(0, 5).map((p, i) => (
+							<ProjectCard key={p.slug} project={p} wide={i === 0} />
+						))}
+					</div>
+				</Reveal>
+			</FrameSection>
 
-			<Section title="Skills" id="skills">
-				<StackMarquee />
-			</Section>
+			{/* ── 04 Skills ── */}
+			<FrameSection id="skills" inner="py-24 md:py-32" labelledBy="skills-title">
+				<Reveal className="flex flex-col gap-10">
+					<div className="px-6 sm:px-10">
+						<SectionHead index="04 · Skills" id="skills-title" title="The stack" lead="From the model call to the queue behind it." />
+					</div>
+					<SkillsStage />
+				</Reveal>
+			</FrameSection>
 
-			<Section title="Education" id="education">
-				<EducationList items={about.studies.institutions.slice(0, 1) as any} />
-			</Section>
+			{/* ── 05 Writing ── */}
+			<FrameSection id="writing" inner="px-6 py-24 sm:px-10 md:py-32" labelledBy="writing-title">
+				<Reveal className="flex flex-col gap-10">
+					<SectionHead
+						index="05 · Writing"
+						id="writing-title"
+						title="Notes from the build"
+						lead="What I learn shipping RAG and agents, written up so you don't have to learn it the hard way."
+						action={
+							<GlassLink href="/blog" size="lg" tint={0.3} icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>All writing</GlassLink>
+						}
+					/>
+					<PostRows posts={posts} limit={3} summaries={false} />
+				</Reveal>
+			</FrameSection>
 
-			{routes['/blog'] && (
-				<Section title="Writing" id="writing" action={{ href: `/${locale}/blog`, label: 'All posts' }}>
-					<PostList posts={posts} locale={locale} limit={3} showSummary={false} />
-				</Section>
-			)}
+			{/* ── 06 Activity ── */}
+			<FrameSection id="activity" inner="px-6 py-24 sm:px-10 md:py-32" labelledBy="activity-title">
+				<Reveal className="flex flex-col gap-10">
+					<SectionHead index="06 · Activity" id="activity-title" title="Commits, most days" />
+					<CodingActivity />
+				</Reveal>
+			</FrameSection>
 
-			<Section title="Coding activity" id="activity">
-				<CodingActivity />
-			</Section>
-
-			{contact.display && <ContactForm contact={contact} />}
-		</div>
+			{/* ── 07 Contact: an inset panel of colour the glass bends ── */}
+			<FrameSection id="contact" inner="p-2 sm:p-3" labelledBy="contact-title">
+				<div className="relative isolate overflow-hidden rounded-[32px] bg-[#0b1030] px-6 py-24 sm:px-12 md:py-32">
+					<div aria-hidden className="absolute inset-0 -z-20">
+						<span className="absolute -top-24 -left-16 size-80 rounded-full bg-[#22d3ee]" />
+						<span className="absolute -top-32 right-4 size-72 rounded-full bg-[#a855f7]" />
+						<span className="absolute -right-20 -bottom-28 size-96 rounded-full bg-[#ec4899]" />
+						<span className="absolute -bottom-40 left-24 size-80 rounded-full bg-[#1d4ed8]" />
+					</div>
+					<div aria-hidden className="absolute inset-0 -z-10 bg-black/40" />
+					<div className="mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
+						<p className="font-mono text-caption text-white/70">07 · Contact</p>
+						<h2 id="contact-title" className="text-[40px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-white sm:text-[64px]">
+							Let&apos;s build something that works.
+						</h2>
+						<p className="max-w-[48ch] text-lead text-pretty text-white/75">
+							I&apos;m always happy to connect with engineers, researchers and founders building ambitious AI products. Send a note and I&apos;ll get back to you.
+						</p>
+						<div className="mt-4">
+							<Contact />
+						</div>
+					</div>
+				</div>
+			</FrameSection>
+		</>
 	);
 }

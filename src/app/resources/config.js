@@ -24,30 +24,4 @@ const protectedRoutes = {
     '/work/automate-design-handovers-with-a-figma-to-code-pipeline': true
 }
 
-const effects = {
-    mask: 'none',
-    gradient: { display: false, opacity: 0 },
-    dots: { display: true, opacity: 0.12, size: '24' },
-    lines: { display: false },
-}
-
-const style = {
-    theme: 'dark',         // dark | light
-    neutral: 'gray',         // sand | gray | slate
-    brand: 'violet',       // Premium violet
-    accent: 'violet',       // One accent, same as brand
-    solid: 'contrast',     // color | contrast
-    solidStyle: 'flat',         // quiet buttons, no gloss
-    border: 'rounded',      // rounded for modern feel
-    surface: 'translucent',  // filled | translucent
-    transition: 'micro'         // short feedback only
-}
-
-const display = {
-    location: false,             // Disabled location display for cleaner header
-    time: false              // Disabled time display for cleaner header
-}
-
-
-
-export { routes, protectedRoutes, effects, style, display, baseURL, i18n, i18nOptions };
+export { routes, protectedRoutes, baseURL, i18n, i18nOptions };

@@ -1,5 +1,3 @@
-import { LinkPreview } from "@/components/LinkPreview";
-
 const person = {
     firstName: 'Dharmik',
     lastName: 'Gohil',
@@ -56,8 +54,7 @@ const home = {
     label: 'Home',
     title: `${person.name} | AI Product Engineer`,
     description: `Dharmik Gohil, AI Product Engineer at Avesta Labs. I build agentic AI systems businesses can rely on in production: agentic RAG, multi-agent workflows and evaluation. Co-built IngestIQ.ai.`,
-    headline: <>AI Engineer</>,
-    subline: <>I build <LinkPreview url="https://www.ingestiq.ai">IngestIQ.ai</LinkPreview>, a production RAG platform with MCP-based multi-agent workflows, and work on GenAI applications, LLMOps and evaluation at <LinkPreview url="https://avestalabs.ai">AvestaLabs.ai</LinkPreview></>
+    headline: 'I build agentic AI systems that businesses can rely on in production, and the evals that prove it.',
 }
 
 const about = {

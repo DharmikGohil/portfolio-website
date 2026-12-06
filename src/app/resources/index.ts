@@ -1,4 +1,2 @@
-// import a pre-defined template for config and content options
-export { routes, protectedRoutes, effects, style, display, baseURL } from '@/app/resources/config'
-// export { person, social, newsletter, home, about, blog, work, gallery } from '@/app/resources/content-en'
-export { renderContent } from '@/app/resources/renderContent';
+export { routes, protectedRoutes, baseURL } from '@/app/resources/config';
+export { person, contact, social, home, about, blog, work, helpfulStuff } from '@/app/resources/content';

@@ -1,0 +1,424 @@
+@import 'tailwindcss';
+
+/* `dark:` follows <html data-theme="dark">, set before paint by the head script (src/components/site/head-script.ts). */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-face), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* One size per role, in rem so the reader's font size still applies. */
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.5;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.5;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.55;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.7;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.6;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.25;
+
+  /* Motion. Enter/exit: --ease-out. On-screen moves: --ease-in-out. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-css: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* Site tokens. The glass reads its surface from the nearest opaque background. */
+:root {
+  --background: #fbfbfc;
+  --foreground: #0b0b0c;
+  --muted: #f3f3f5;
+  --muted-foreground: #62626b;
+  --faint: #6e6e75;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --stage: #ececee;
+  --code: #f6f6f7;
+  --surface: #ffffff;
+
+  /* The one accent: violet, as the site has always been. */
+  --brand: #7c3aed;
+  --brand-soft: #ede9fe;
+  --ring: #7c3aed;
+  --live: #0f8a4f;
+
+  /* The frame: rails and dividers, and the rivets where they meet. */
+  --rail: rgba(10, 20, 40, 0.075);
+  --node: rgba(10, 20, 40, 0.2);
+
+  --tok-keyword: #b4237e;
+  --tok-string: #0a7d55;
+  --tok-tag: #2463d6;
+  --tok-attr: #8a4f00;
+  --tok-comment: #707078;
+
+  interpolate-size: allow-keywords;
+}
+
+[data-theme='dark'] {
+  --background: #08090a;
+  --foreground: #f4f4f5;
+  --muted: #131416;
+  --muted-foreground: #8e8f98;
+  --faint: #7c7d85;
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --stage: #121315;
+  --code: #0d0e10;
+  --surface: #0d0e10;
+
+  --brand: #a78bfa;
+  --brand-soft: #1e1631;
+  --ring: #a78bfa;
+  --live: #4fd6a0;
+
+  --rail: rgba(220, 230, 255, 0.08);
+  --node: rgba(220, 230, 255, 0.24);
+
+  --tok-keyword: #f37ac2;
+  --tok-string: #6fd3a3;
+  --tok-tag: #7cb0ff;
+  --tok-attr: #f2c27b;
+  --tok-comment: #7b7b85;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-stage: var(--stage);
+  --color-code: var(--code);
+  --color-surface: var(--surface);
+  --color-rail: var(--rail);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-ring: var(--ring);
+  --color-live: var(--live);
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+    scroll-padding-top: 6rem;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  /* What the controls' glass bends where nothing is drawn. */
+  :root {
+    --glass-surface: var(--background);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Decorative grids reach past the column; clip them without making body a scroller (sticky still works). */
+    overflow-x: clip;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 28%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button,
+  a,
+  summary,
+  [role='button'],
+  [role='slider'],
+  [role='switch'],
+  [role='tab'] {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Press: 0.96 over 150ms, never when disabled. */
+@utility press {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale, translate;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  &:not(:disabled):active {
+    scale: 0.96;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:not(:disabled):active {
+      scale: 1;
+    }
+  }
+}
+
+/* ── The frame ──────────────────────────────────────────────────────────────
+   One faint line style: rails at the column edges and full-bleed dividers, with a
+   rivet where a rail meets a divider. Everything else is space. */
+.rivet {
+  position: absolute;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--background);
+  box-shadow: 0 0 0 1px var(--node);
+  pointer-events: none;
+}
+
+/* ── Entrance ───────────────────────────────────────────────────────────────
+   Pure CSS so it runs before hydration. Once per session: <html data-entered> turns it off. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(var(--rise, 20%));
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-entered]) .enter {
+    animation: rise-in 1s var(--ease-css) both;
+    animation-delay: var(--d, 0s);
+  }
+  html:not([data-entered]) .enter-fade {
+    animation: fade-in 1.2s var(--ease-css) both;
+    animation-delay: var(--d, 0s);
+  }
+}
+
+/* Sections rise in as they reach the screen (src/components/site/Reveal.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity 0.9s var(--ease-out),
+      filter 0.9s var(--ease-out),
+      translate 0.9s var(--ease-out);
+    transition-delay: var(--d, 0s);
+  }
+  [data-reveal='hidden'] {
+    opacity: 0;
+    filter: blur(8px);
+    translate: 0 24px;
+  }
+}
+
+/* ── Marquee ──────────────────────────────────────────────────────────────── */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+  animation-direction: var(--marquee-direction, normal);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+.edge-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* ── Wallpapers: hard-edged colour the glass can bend ─────────────────────── */
+.wallpaper {
+  background:
+    radial-gradient(circle at 12% 18%, #ffd60a 0 9%, transparent 9.2%),
+    radial-gradient(circle at 88% 70%, #30d158 0 12%, transparent 12.2%),
+    radial-gradient(circle at 30% 104%, #ffffff 0 14%, transparent 14.2%),
+    linear-gradient(155deg, #0a84ff 0 22%, #5e5ce6 22% 44%, #8b5cf6 44% 62%, #ff375f 62% 82%, #ff9f0a 82%);
+}
+[data-theme='dark'] .wallpaper {
+  background:
+    radial-gradient(circle at 12% 18%, #ffd60a 0 9%, transparent 9.2%),
+    radial-gradient(circle at 88% 70%, #30d158 0 12%, transparent 12.2%),
+    radial-gradient(circle at 30% 104%, #e5e5ea 0 14%, transparent 14.2%),
+    linear-gradient(155deg, #0849a3 0 22%, #3a3896 22% 44%, #5b34b5 44% 62%, #b3203f 62% 82%, #b86d00 82%);
+}
+
+/* ── Article typography (MDX) ─────────────────────────────────────────────── */
+.prose-glass {
+  --reading-size: 1.0625rem;
+  font-size: var(--reading-size);
+  line-height: 1.78;
+  color: color-mix(in srgb, var(--foreground) 86%, var(--background));
+}
+.prose-glass[data-face='serif'] {
+  font-family: var(--font-serif);
+  --reading-size: 1.1875rem;
+}
+.prose-glass > * + * {
+  margin-top: 1.25em;
+}
+.prose-glass h1,
+.prose-glass h2,
+.prose-glass h3,
+.prose-glass h4 {
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  font-weight: 600;
+  scroll-margin-top: 6rem;
+}
+.prose-glass h2 {
+  font-size: 1.5em;
+  margin-top: 2.2em;
+}
+.prose-glass h3 {
+  font-size: 1.2em;
+  margin-top: 1.9em;
+}
+.prose-glass h4 {
+  font-size: 1.05em;
+  margin-top: 1.6em;
+}
+.prose-glass a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  transition: text-decoration-color 150ms var(--ease-out);
+}
+.prose-glass a:hover {
+  text-decoration-color: var(--brand);
+}
+.prose-glass strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.prose-glass ul,
+.prose-glass ol {
+  padding-left: 1.4em;
+}
+.prose-glass ul {
+  list-style: disc;
+}
+.prose-glass ol {
+  list-style: decimal;
+}
+.prose-glass li + li {
+  margin-top: 0.45em;
+}
+.prose-glass li::marker {
+  color: var(--faint);
+}
+.prose-glass blockquote {
+  border-left: 2px solid var(--brand);
+  padding-left: 1.1em;
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+.prose-glass hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5em 0;
+}
+.prose-glass :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.12em 0.38em;
+  border-radius: 6px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.prose-glass pre {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  background: var(--code);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+}
+.prose-glass figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+}
+.prose-glass figcaption {
+  margin-top: 0.7em;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  color: var(--faint);
+}
+.prose-glass table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  display: block;
+  overflow-x: auto;
+}
+.prose-glass th,
+.prose-glass td {
+  text-align: left;
+  padding: 0.6em 0.9em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.prose-glass th {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* Prism tokens. */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--tok-comment);
+  font-style: italic;
+}
+.token.keyword,
+.token.operator,
+.token.boolean,
+.token.important {
+  color: var(--tok-keyword);
+}
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex {
+  color: var(--tok-string);
+}
+.token.function,
+.token.class-name,
+.token.tag,
+.token.builtin {
+  color: var(--tok-tag);
+}
+.token.number,
+.token.attr-name,
+.token.property,
+.token.constant {
+  color: var(--tok-attr);
+}
