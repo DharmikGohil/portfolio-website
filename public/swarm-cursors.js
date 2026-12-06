@@ -113,13 +113,29 @@
 
   // ----------------------------------------------------------- cursor shapes
 
-  // Every cursor is a bat: dark body, yellow rim and eyes, wings that flap.
-  const BAT_WING = "M12.2 12 C9.6 8.6 5.4 7.6 0.8 9.6 C2.6 10.8 3.2 12.6 2.8 14.8 C4.8 13.8 6.4 14.3 7 16 C8.6 14.6 10.6 15 12.2 16.8 Z";
+  // Every cursor is a bat, drawn like a real one: membrane wings stretched over finger
+  // bones with a scalloped trailing edge, a thumb claw at the wrist, pointed ears, a furry
+  // body and the tail membrane between the legs. Dark, lit only by a faint warm rim, with two
+  // small eye glints. The wings swing from the shoulder (see .wl/.wr in the styles).
+  const BAT_WING =
+    "M12.7 12.3 C11 10.3 8.9 8.7 6.7 8.4 L6.3 7.5 L6.05 8.45 C4.2 8.6 2.2 9.25 0.4 10.45 " +
+    "Q2.65 11.6 2 14.45 Q4.6 13.55 5.2 16.25 Q7.4 14.75 8.85 16.6 Q10.85 15.25 12.7 16.7 Z";
+  const BAT_BONES = "M6.6 8.7 L0.9 10.5 M6.6 8.7 L2.2 14.1 M6.6 8.7 L5.3 15.8 M6.6 8.7 L8.8 16.2";
+  const BAT_BODY =
+    "M12.85 10.9 L12.35 7.35 L13.55 9.55 Q14 9.3 14.45 9.55 L15.65 7.35 L15.15 10.9 " +
+    "Q15.85 11.9 15.75 13.6 Q15.7 16.2 14.75 17.2 Q15.4 18.6 14 19.5 Q12.6 18.6 13.25 17.2 " +
+    "Q12.3 16.2 12.25 13.6 Q12.15 11.9 12.85 10.9 Z";
+  const BAT_WING_G = (flip) =>
+    `<g${flip ? ' transform="matrix(-1 0 0 1 28 0)"' : ""}>` +
+    `<path d="${BAT_WING}" fill="url(#bat-membrane)" stroke="rgba(255,199,0,.42)" stroke-width=".32" stroke-linejoin="round"/>` +
+    `<path d="${BAT_BONES}" fill="none" stroke="rgba(255,255,255,.13)" stroke-width=".28" stroke-linecap="round"/></g>`;
   const BAT_SVG =
-    `<g class="wl"><path d="${BAT_WING}" fill="#0B0B0E" stroke="#FFC700" stroke-width=".7" stroke-linejoin="round"/></g>` +
-    `<g class="wr"><path d="${BAT_WING}" transform="matrix(-1 0 0 1 28 0)" fill="#0B0B0E" stroke="#FFC700" stroke-width=".7" stroke-linejoin="round"/></g>` +
-    `<path d="M12 11.2 L12.5 8 L13.4 10 H14.6 L15.5 8 L16 11.2 C16 15 15.2 17.8 14 19.4 C12.8 17.8 12 15 12 11.2 Z" fill="#0B0B0E" stroke="#FFC700" stroke-width=".7" stroke-linejoin="round"/>` +
-    `<circle cx="13.3" cy="11.6" r=".55" fill="#FFC700"/><circle cx="14.7" cy="11.6" r=".55" fill="#FFC700"/>`;
+    `<defs><linearGradient id="bat-membrane" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="#1d1922"/><stop offset="1" stop-color="#0a090c"/></linearGradient></defs>` +
+    `<g class="wl">${BAT_WING_G(false)}</g>` +
+    `<g class="wr">${BAT_WING_G(true)}</g>` +
+    `<path d="${BAT_BODY}" fill="#0b0a0d" stroke="rgba(255,199,0,.42)" stroke-width=".32" stroke-linejoin="round"/>` +
+    `<circle cx="13.45" cy="11.15" r=".3" fill="#ffd75a"/><circle cx="14.55" cy="11.15" r=".3" fill="#ffd75a"/>`;
 
   const ARROW_D =
     "M4.6 3.9 C4.2 3.1 4.9 2.4 5.7 2.8 L20.6 9.4 C21.5 9.8 21.4 11.1 20.4 11.3 L13.9 12.9 C13.4 13 13 13.4 12.9 13.9 L11.3 20.4 C11.1 21.4 9.8 21.5 9.4 20.6 Z";
@@ -1553,7 +1569,7 @@
 .badges,.cursors{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .badge{position:absolute;transform:translate(-50%);padding:1px 4px;border-radius:2px;color:#fff;font:600 11px/16px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cursor{position:absolute;left:0;top:0;will-change:transform}
-.cursor svg{position:absolute;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,199,0,.35)) drop-shadow(0 2px 2px rgba(0,0,0,.5))}.cursor .wl,.cursor .wr{transform-box:view-box;animation:flap var(--fs,.26s) ease-in-out var(--fd,0s) infinite}.cursor .wl{transform-origin:12.2px 13px}.cursor .wr{transform-origin:15.8px 13px}@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.45)}}@media (prefers-reduced-motion:reduce){.cursor .wl,.cursor .wr{animation:none}}
+.cursor svg{position:absolute;overflow:visible;filter:drop-shadow(0 0 2.5px rgba(255,199,0,.3)) drop-shadow(0 3px 3px rgba(0,0,0,.45))}.cursor .wl,.cursor .wr{transform-box:view-box;animation:var(--fs,.34s) cubic-bezier(.45,0,.55,1) var(--fd,0s) infinite}.cursor .wl{transform-origin:12.7px 12.4px;animation-name:flapl}.cursor .wr{transform-origin:15.3px 12.4px;animation-name:flapr}@keyframes flapl{0%,100%{transform:rotate(24deg) scale(.94,1)}38%{transform:rotate(-30deg) scale(1,.9)}62%{transform:rotate(-12deg) scale(.72,.82)}}@keyframes flapr{0%,100%{transform:rotate(-24deg) scale(.94,1)}38%{transform:rotate(30deg) scale(1,.9)}62%{transform:rotate(12deg) scale(.72,.82)}}@media (prefers-reduced-motion:reduce){.cursor .wl,.cursor .wr{animation:none}}
 .rulers{position:absolute;inset:0;pointer-events:none}
 .ruler{position:absolute;background:#2c2c2c;pointer-events:none}
 .ruler svg{display:block}
@@ -1961,7 +1977,7 @@
           svg.innerHTML = BAT_SVG;
           el._shape = "bat";
           svg.style.setProperty("--fd", `${(-Math.random() * 0.3).toFixed(3)}s`);
-          svg.style.setProperty("--fs", `${(0.22 + Math.random() * 0.1).toFixed(3)}s`);
+          svg.style.setProperty("--fs", `${(0.3 + Math.random() * 0.12).toFixed(3)}s`);
           const [hx, hy] = [20, 18.6];
           el._hx = hx;
           el._hy = hy;
