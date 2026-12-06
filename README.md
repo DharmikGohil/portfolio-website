@@ -21,7 +21,7 @@ The whole interface is built on **[Liquid Glass UI](https://github.com/bilalgurs
 | GlassButton / GlassButtonGroup | Header search and theme toggle, project actions, socials toolbar |
 | GlassCard | "Now" widgets over a wallpaper, resource picks, the skills stage |
 | GlassAccordion (tiles) | Working principles |
-| GlassTabs | Experience roles, project and post filters, GitHub accounts |
+| GlassTabs | Project and post filters, GitHub accounts |
 | GlassBadge | Live / npm / Docs and "New" badges |
 | GlassSearch | The ⌘K command palette and the resource library |
 | GlassSelect | Resource category filter |
