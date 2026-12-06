@@ -34,7 +34,7 @@ export function NowWidgets({ latest, projectCount, postCount, months }: { latest
         <div className="wallpaper relative overflow-hidden rounded-[32px] px-3 py-10 sm:px-8 sm:py-16">
             <div className="relative mx-auto grid max-w-[880px] grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {/* Where and when. */}
-                <GlassCard role="group" aria-label="Local time" className="flex aspect-square flex-col justify-between p-4 sm:p-5">
+                <GlassCard role="group" aria-label="Local time" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:aspect-square lg:min-h-0">
                     <p className="flex items-center gap-1.5 text-[13px] font-semibold">
                         Ahmedabad
                         <HugeiconsIcon icon={Location01Icon} className="size-3.5" />
@@ -49,7 +49,7 @@ export function NowWidgets({ latest, projectCount, postCount, months }: { latest
                 </GlassCard>
 
                 {/* The job. */}
-                <GlassCard role="group" aria-label="Current role" className="flex aspect-square flex-col justify-between p-4 sm:p-5">
+                <GlassCard role="group" aria-label="Current role" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:aspect-square lg:min-h-0">
                     <span className="flex items-center gap-2">
                         <img src="/images/logos/avestalabs.png" alt="" width={28} height={28} className="size-7 rounded-lg bg-white object-contain p-0.5" />
                         <span className="text-[11px] font-semibold tracking-wide uppercase opacity-60">Now</span>
@@ -61,7 +61,7 @@ export function NowWidgets({ latest, projectCount, postCount, months }: { latest
                 </GlassCard>
 
                 {/* The numbers. */}
-                <GlassCard role="group" aria-label="In numbers" className="flex aspect-square flex-col justify-between p-4 sm:p-5">
+                <GlassCard role="group" aria-label="In numbers" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:aspect-square lg:min-h-0">
                     <span aria-hidden className="grid size-12 place-items-center rounded-full bg-[#8b5cf6] text-white sm:size-14">
                         <HugeiconsIcon icon={SparklesIcon} className="size-5 sm:size-6" />
                     </span>
@@ -74,7 +74,7 @@ export function NowWidgets({ latest, projectCount, postCount, months }: { latest
                 </GlassCard>
 
                 {/* Open source. */}
-                <GlassCard role="group" aria-label="Open source" className="flex aspect-square flex-col justify-between p-4 sm:p-5">
+                <GlassCard role="group" aria-label="Open source" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:aspect-square lg:min-h-0">
                     <p className="text-[11px] font-semibold tracking-wide uppercase opacity-60">In public</p>
                     <ul className="flex flex-col gap-2.5">
                         {[
