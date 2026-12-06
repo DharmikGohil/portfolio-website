@@ -13,7 +13,7 @@ import { Socials } from '@/components/site/Socials';
 import { HeroSlide } from '@/components/home/HeroSlide';
 import { NowWidgets } from '@/components/home/NowWidgets';
 import { Principles } from '@/components/home/Principles';
-import { ExperienceTabs, type Role } from '@/components/home/ExperienceTabs';
+import { Experience, type Company } from '@/components/home/Experience';
 import { ProjectCard } from '@/components/home/ProjectCard';
 import { SkillsStage } from '@/components/home/SkillsStage';
 import { PostRows } from '@/components/home/PostRows';
@@ -37,7 +37,6 @@ export async function generateMetadata() {
 	};
 }
 
-const TABS: Record<string, string> = { 'AI Engineer, Product & AI Infrastructure': 'Avesta Labs', 'Backend Software Engineer': 'AvestaHQ', 'Software Engineer Intern': 'Internship' };
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
 	const { locale } = await params;
@@ -46,20 +45,27 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 	const posts = sortPosts(getPosts(['src', 'app', '[locale]', 'blog', 'posts', locale]));
 	const latest = posts[0];
 
-	const roles: Role[] = about.work.experiences.map((e, i) => ({
-		key: `${i}`,
-		tab: TABS[e.role] ?? e.company,
-		company: e.company,
-		companyUrl: e.companyUrl,
-		logo: e.logo,
-		role: e.role,
-		type: e.type,
-		timeframe: tidy(e.timeframe),
-		duration: formatDuration(monthsIn(e.timeframe)),
-		location: e.location,
-		achievements: e.achievements,
-		techStack: e.techStack,
-	}));
+	// Consecutive roles at one company become one entry, as LinkedIn groups them.
+	const companies: Company[] = [];
+	for (const e of about.work.experiences) {
+		const role = {
+			role: e.role,
+			type: e.type,
+			timeframe: tidy(e.timeframe),
+			duration: formatDuration(monthsIn(e.timeframe)),
+			location: e.location,
+			achievements: e.achievements,
+			techStack: e.techStack,
+		};
+		const prev = companies[companies.length - 1];
+		if (prev && prev.company === e.company) prev.roles.push(role);
+		else companies.push({ company: e.company, companyUrl: e.companyUrl, logo: e.logo, type: e.type, location: e.location, duration: '', roles: [role] });
+	}
+	for (const c of companies) {
+		const first = c.roles[c.roles.length - 1].timeframe.split(' – ')[0];
+		const end = c.roles[0].timeframe.split(' – ')[1] ?? first;
+		c.duration = formatDuration(monthsIn(`${first} – ${end}`));
+	}
 	const school = about.studies.institutions[0];
 
 	return (
@@ -158,22 +164,20 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 			<FrameSection id="experience" inner="px-6 py-24 sm:px-10 md:py-32" labelledBy="experience-title">
 				<Reveal className="flex flex-col gap-12">
 					<SectionHead index="02 · Experience" id="experience-title" title="Where I've shipped" lead="Two years at Avesta, from intern to building its AI platform." />
-					<ExperienceTabs roles={roles} />
-					<div className="flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
-						<div className="flex items-center gap-4">
-							<span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-2xl border border-border bg-white">
-								<img src={school.logo} alt="" width={48} height={48} className="size-full object-contain p-1" />
+					<Experience companies={companies} />
+					<div className="flex flex-col gap-5 border-t border-border pt-10">
+						<h3 className="font-mono text-caption tracking-wide text-muted-foreground uppercase">Education</h3>
+						<div className="flex gap-4 sm:gap-5">
+							<span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-white sm:size-14">
+								<img src={school.logo} alt="" width={56} height={56} className="size-full object-contain p-1" />
 							</span>
-							<div>
-								<p className="text-body font-semibold text-foreground">{school.name}</p>
+							<div className="min-w-0">
+								<p className="text-[17px] leading-snug font-semibold tracking-[-0.01em] text-foreground sm:text-[19px]">{school.name}</p>
 								<p className="text-body-sm text-muted-foreground">{school.degree}</p>
+								<p className="text-body-sm text-muted-foreground">{tidy(school.timeframe)}</p>
+								<p className="text-body-sm text-muted-foreground">Grade: 8.37 / 10 CGPA</p>
 							</div>
 						</div>
-						<p className="font-mono text-caption text-muted-foreground sm:text-right">
-							{tidy(school.timeframe)}
-							<br />
-							CGPA 8.37 / 10
-						</p>
 					</div>
 				</Reveal>
 			</FrameSection>
