@@ -25,7 +25,7 @@ The whole interface is built on **[Liquid Glass UI](https://github.com/bilalgurs
 | GlassBadge | Live / npm / Docs and "New" badges |
 | GlassSearch | The ⌘K command palette and the resource library |
 | GlassSelect | Resource category filter |
-| GlassDialog + GlassToaster | Contact form, with toast.promise while sending |
+| GlassCard + GlassToaster | Contact form on the page, with toast.promise while sending |
 | GlassActionButton | Copy email (one per screen) |
 | GlassMenu | Phone navigation |
 | GlassDropdownMenu, GlassPopover, RangeSlider, Switch | The article dock: share, reading size, serif text |

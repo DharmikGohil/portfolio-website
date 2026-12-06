@@ -50,11 +50,7 @@ export function Footer() {
                         © {year} {person.name}
                     </p>
                     <p>
-                        Glass by{' '}
-                        <a href="https://github.com/bilalgursen/liquid-glass" target="_blank" rel="noreferrer" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-                            Liquid Glass UI
-                        </a>{' '}
-                        · <span className="font-mono">Next.js · React 19 · WebGL2</span>
+                        <span className="font-mono">Next.js · React 19 · WebGL2</span>
                     </p>
                 </div>
             </div>
