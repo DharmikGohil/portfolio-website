@@ -18,7 +18,7 @@ import { ProjectCard } from '@/components/home/ProjectCard';
 import { SkillsStage } from '@/components/home/SkillsStage';
 import { PostRows } from '@/components/home/PostRows';
 import { CodingActivity } from '@/components/home/CodingActivity';
-import { Contact } from '@/components/home/Contact';
+import { ContactForm, CopyEmailAction } from '@/components/home/Contact';
 import { GlassLink } from '@/components/site/GlassLink';
 
 // Re-render daily so "Present" durations stay current.
@@ -240,7 +240,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
 			{/* ── 07 Contact: an inset panel of colour the glass bends ── */}
 			<FrameSection id="contact" inner="p-2 sm:p-3" labelledBy="contact-title">
-				<div className="relative isolate overflow-hidden rounded-[32px] bg-[#0b1030] px-6 py-24 sm:px-12 md:py-32">
+				<div data-theme="dark" className="relative isolate overflow-hidden rounded-[32px] bg-[#0b1030] px-6 py-24 [color-scheme:dark] sm:px-12 md:py-32">
 					<div aria-hidden className="absolute inset-0 -z-20">
 						<span className="absolute -top-24 -left-16 size-80 rounded-full bg-[#22d3ee]" />
 						<span className="absolute -top-32 right-4 size-72 rounded-full bg-[#a855f7]" />
@@ -248,17 +248,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 						<span className="absolute -bottom-40 left-24 size-80 rounded-full bg-[#1d4ed8]" />
 					</div>
 					<div aria-hidden className="absolute inset-0 -z-10 bg-black/40" />
-					<div className="mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
-						<p className="font-mono text-caption text-white/70">07 · Contact</p>
-						<h2 id="contact-title" className="text-[40px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-white sm:text-[64px]">
-							Let&apos;s build something that works.
-						</h2>
-						<p className="max-w-[48ch] text-lead text-pretty text-white/75">
-							I&apos;m always happy to connect with engineers, researchers and founders building ambitious AI products. Send a note and I&apos;ll get back to you.
-						</p>
-						<div className="mt-4">
-							<Contact />
+					<div className="mx-auto grid max-w-[1040px] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+						<div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+							<p className="font-mono text-caption text-white/70">07 · Contact</p>
+							<h2 id="contact-title" className="text-[40px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-white sm:text-[56px]">
+								Let&apos;s build something that works.
+							</h2>
+							<p className="max-w-[44ch] text-lead text-pretty text-white/75">
+								I&apos;m always happy to connect with engineers, researchers and founders building ambitious AI products. Send a note and I&apos;ll get back to you.
+							</p>
+							<div className="mt-2 flex flex-col items-center gap-4 lg:items-start">
+								<p className="text-ui font-medium text-white/60">Rather email? Copy my address:</p>
+								<CopyEmailAction />
+							</div>
 						</div>
+						<ContactForm />
 					</div>
 				</div>
 			</FrameSection>
