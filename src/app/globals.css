@@ -422,3 +422,20 @@
 .token.constant {
   color: var(--tok-attr);
 }
+
+/* The bat on the summon button beats its wings under the pointer. */
+@keyframes bat-flap {
+  50% {
+    transform: scaleY(0.62) translateY(1px);
+  }
+}
+.group\/bat:hover .bat-flap,
+.group\/bat:focus-visible .bat-flap {
+  animation: bat-flap 0.32s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .group\/bat:hover .bat-flap,
+  .group\/bat:focus-visible .bat-flap {
+    animation: none;
+  }
+}

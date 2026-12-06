@@ -44,13 +44,10 @@ export function Footer() {
                 </div>
             </div>
             <div className="border-t border-rail">
-                <div className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-caption text-faint sm:px-10`}>
+                <div className={`${column} flex items-center px-6 py-5 text-caption text-faint sm:px-10`}>
                     <Rivets />
                     <p>
                         © {year} {person.name}
-                    </p>
-                    <p>
-                        <span className="font-mono">Next.js · React 19 · WebGL2</span>
                     </p>
                 </div>
             </div>

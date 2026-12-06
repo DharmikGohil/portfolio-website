@@ -3,7 +3,6 @@ import '../globals.css';
 
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, Newsreader } from 'next/font/google';
-import Script from 'next/script';
 import { setRequestLocale } from 'next-intl/server';
 import { Analytics } from '@vercel/analytics/next';
 
@@ -12,6 +11,7 @@ import { routing } from '@/i18n/routing';
 import { buildSearchIndex } from '@/app/utils/search-index';
 import { Header } from '@/components/site/Header';
 import { Footer } from '@/components/site/Footer';
+import { BatSwarm } from '@/components/site/BatSwarm';
 import { Toasts } from '@/components/site/Toasts';
 import CommandPalette from '@/components/site/CommandPalette';
 import { BAR, headScript } from '@/components/site/head-script';
@@ -76,9 +76,7 @@ export default async function RootLayout({ children, params }: { children: React
 				<CommandPalette index={buildSearchIndex(locale)} />
 				<Toasts />
 				<Analytics />
-				{/* Swarm Cursors: Joel Califa's Swarm effect (califa.github.io/swarm-site), packaged by
-				    harshit403-pixel/reveal-cursors. Loads after everything else; runs only on click. */}
-				<Script src="/swarm-cursors.js" strategy="lazyOnload" data-trigger="button" data-position="bottom-right" data-label="Summon the bats" data-music="/audio/the-batman.mp3" />
+				<BatSwarm />
 			</body>
 		</html>
 	);
