@@ -6,11 +6,21 @@ import {
 } from 'react-icons/si';
 import { VscVscode } from 'react-icons/vsc';
 import { TbBrandCSharp } from 'react-icons/tb';
-import { IconType } from 'react-icons';
+import { SiServerless } from 'react-icons/si';
+import {
+    TbActivityHeartbeat, TbAffiliate, TbApi, TbArrowsSplit, TbBolt, TbBoxMultiple, TbBraces, TbBrain, TbChartBar,
+    TbDatabaseSearch, TbGavel, TbHexagons, TbRobot, TbSitemap, TbSql, TbStack2, TbTestPipe, TbTool, TbTopologyStar3,
+    TbVectorTriangle, TbZoomCode,
+} from 'react-icons/tb';
+import { LuWorkflow } from 'react-icons/lu';
+import type { ComponentType } from 'react';
+import { LangGraphIcon, McpIcon } from './brand-icons';
 
 export type Skill = {
     name: string;
-    icon?: IconType | string; // string for a custom image path; concepts have no icon
+    icon: ComponentType<{ size?: number }> | string; // string for a custom image path
+    /** The image is drawn in white: darken it on the light theme. */
+    whiteMark?: boolean;
 };
 
 // Grouped the way the LinkedIn profile lists the stack.
@@ -21,7 +31,7 @@ export const skills: { category: string; items: Skill[] }[] = [
             { name: 'TypeScript', icon: SiTypescript },
             { name: 'Python', icon: FaPython },
             { name: 'JavaScript', icon: FaJs },
-            { name: 'SQL' },
+            { name: 'SQL', icon: TbSql },
             { name: 'Java', icon: FaJava },
             { name: 'C++', icon: SiCplusplus },
             { name: 'C#', icon: TbBrandCSharp },
@@ -30,16 +40,16 @@ export const skills: { category: string; items: Skill[] }[] = [
     {
         category: 'AI & LLM systems',
         items: [
-            { name: 'RAG' },
-            { name: 'Agentic workflows' },
-            { name: 'AI agents' },
-            { name: 'MCP' },
-            { name: 'Context engineering' },
-            { name: 'Tool calling' },
-            { name: 'Structured outputs' },
-            { name: 'Semantic & hybrid search' },
-            { name: 'LLM evaluation' },
-            { name: 'LLM-as-a-judge' },
+            { name: 'RAG', icon: TbDatabaseSearch },
+            { name: 'Agentic workflows', icon: TbArrowsSplit },
+            { name: 'AI agents', icon: TbRobot },
+            { name: 'MCP', icon: McpIcon },
+            { name: 'Context engineering', icon: TbBrain },
+            { name: 'Tool calling', icon: TbTool },
+            { name: 'Structured outputs', icon: TbBraces },
+            { name: 'Semantic & hybrid search', icon: TbZoomCode },
+            { name: 'LLM evaluation', icon: TbChartBar },
+            { name: 'LLM-as-a-judge', icon: TbGavel },
         ],
     },
     {
@@ -49,7 +59,7 @@ export const skills: { category: string; items: Skill[] }[] = [
             { name: 'Anthropic', icon: SiAnthropic },
             { name: 'Gemini', icon: SiGooglegemini },
             { name: 'LangChain', icon: SiLangchain },
-            { name: 'LangGraph' },
+            { name: 'LangGraph', icon: LangGraphIcon },
         ],
     },
     {
@@ -58,8 +68,8 @@ export const skills: { category: string; items: Skill[] }[] = [
             { name: 'Node.js', icon: FaNodeJs },
             { name: 'Express.js', icon: SiExpress },
             { name: 'FastAPI', icon: SiFastapi },
-            { name: 'REST APIs' },
-            { name: 'Microservices' },
+            { name: 'REST APIs', icon: TbApi },
+            { name: 'Microservices', icon: TbBoxMultiple },
         ],
     },
     {
@@ -67,21 +77,21 @@ export const skills: { category: string; items: Skill[] }[] = [
         items: [
             { name: 'AWS', icon: FaAws },
             { name: 'Lambda', icon: SiAwslambda },
-            { name: 'Step Functions' },
+            { name: 'Step Functions', icon: LuWorkflow },
             { name: 'S3', icon: SiAmazons3 },
             { name: 'SQS', icon: SiAmazonsqs },
-            { name: 'EventBridge' },
+            { name: 'EventBridge', icon: TbTopologyStar3 },
             { name: 'Docker', icon: FaDocker },
             { name: 'Linux', icon: FaLinux },
-            { name: 'Serverless' },
-            { name: 'Event-driven architecture' },
+            { name: 'Serverless', icon: SiServerless },
+            { name: 'Event-driven architecture', icon: TbBolt },
         ],
     },
     {
         category: 'Data & search',
         items: [
             { name: 'PostgreSQL', icon: SiPostgresql },
-            { name: 'pgvector' },
+            { name: 'pgvector', icon: TbVectorTriangle },
             { name: 'MySQL', icon: SiMysql },
             { name: 'OpenSearch', icon: SiOpensearch },
             { name: 'Elasticsearch', icon: SiElasticsearch },
@@ -91,20 +101,20 @@ export const skills: { category: string; items: Skill[] }[] = [
     {
         category: 'Engineering',
         items: [
-            { name: 'Distributed systems' },
-            { name: 'System design' },
-            { name: 'Clean architecture' },
-            { name: 'DDD' },
-            { name: 'TDD' },
-            { name: 'Observability' },
+            { name: 'Distributed systems', icon: TbAffiliate },
+            { name: 'System design', icon: TbSitemap },
+            { name: 'Clean architecture', icon: TbStack2 },
+            { name: 'DDD', icon: TbHexagons },
+            { name: 'TDD', icon: TbTestPipe },
+            { name: 'Observability', icon: TbActivityHeartbeat },
             { name: 'CI/CD', icon: SiGithubactions },
         ],
     },
     {
         category: 'Tools & AI IDEs',
         items: [
-            { name: 'Cursor', icon: '/skills/cursor.svg' },
-            { name: 'Kiro', icon: '/skills/kiro.svg' },
+            { name: 'Cursor', icon: '/skills/cursor.svg', whiteMark: true },
+            { name: 'Kiro', icon: '/skills/kiro.svg', whiteMark: true },
             { name: 'Antigravity', icon: '/skills/google-antigravity.png' },
             { name: 'VS Code', icon: VscVscode },
             { name: 'Git', icon: FaGitAlt },
