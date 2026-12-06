@@ -11,6 +11,7 @@ import { routing } from '@/i18n/routing';
 import { buildSearchIndex } from '@/app/utils/search-index';
 import { Header } from '@/components/site/Header';
 import { Footer } from '@/components/site/Footer';
+import Script from 'next/script';
 import { BatSwarm } from '@/components/site/BatSwarm';
 import { Toasts } from '@/components/site/Toasts';
 import CommandPalette from '@/components/site/CommandPalette';
@@ -77,6 +78,9 @@ export default async function RootLayout({ children, params }: { children: React
 				<Toasts />
 				<Analytics />
 				<BatSwarm />
+				{/* Swarm Cursors: Joel Califa's Swarm effect (califa.github.io/swarm-site), packaged by
+				    harshit403-pixel/reveal-cursors. Loads after everything else; BatSwarm's button starts it. */}
+				<Script src="/swarm-cursors.js" strategy="lazyOnload" data-trigger="none" data-music="/audio/the-batman.mp3" />
 			</body>
 		</html>
 	);
