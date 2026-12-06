@@ -87,7 +87,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 			{/* ── Hero: one promise, then the glass ── */}
 			<section className="relative overflow-hidden" aria-labelledby="hero-title">
 				<div className={`${column}`}>
-					<div className="relative isolate flex min-h-[max(640px,100svh)] flex-col items-center justify-center px-4 pt-32 pb-24 text-center sm:px-6">
+					<div className="relative isolate flex flex-col items-center px-4 pt-32 pb-16 text-center sm:px-6 sm:pt-36 md:pt-40 md:pb-20">
 						<p className="enter inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-border bg-surface/60 py-1.5 pr-4 pl-1.5 text-ui text-muted-foreground" style={at(0.2, '12px')}>
 							<img src={person.avatar} alt="" width={24} height={24} className="size-6 rounded-full object-cover" />
 							<span className="relative flex size-2">
