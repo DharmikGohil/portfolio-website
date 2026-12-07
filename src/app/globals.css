@@ -439,3 +439,25 @@
     animation: none;
   }
 }
+
+/* Activity grid: each day pops in, week by week, the first time the grid is seen. */
+.activity-cell {
+  opacity: 0;
+  scale: 0.4;
+}
+.activity-cell.is-in {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.35s ease var(--d, 0s),
+    scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s),
+    transform 0.15s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-cell,
+  .activity-cell.is-in {
+    opacity: 1;
+    scale: 1;
+    transition: none;
+  }
+}
