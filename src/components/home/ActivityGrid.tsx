@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react';
 
 /*
  * GitHub activity as a grid of numbered days. Each column is a week, Sunday at the top.
@@ -69,6 +69,7 @@ export function ActivityGrid({ user }: { user: string }) {
     const [failed, setFailed] = useState(false);
     const [width, setWidth] = useState(0);
     const [seen, setSeen] = useState(false);
+    const [tip, setTip] = useState<{ date: string; x: number; y: number; below: boolean } | null>(null);
     const box = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -118,10 +119,13 @@ export function ActivityGrid({ user }: { user: string }) {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const first = new Date(today.getFullYear(), today.getMonth() - 11, 1);
+        const byDate = new Map<string, Slot>();
         const slot = (d: Date): Slot => {
             const k = iso(d);
             const future = d > today;
-            return { date: k, count: future ? 0 : (counts.get(k) ?? 0), repo: future ? undefined : repos.get(k), future, out: d < first };
+            const s: Slot = { date: k, count: future ? 0 : (counts.get(k) ?? 0), repo: future ? undefined : repos.get(k), future, out: d < first };
+            byDate.set(k, s);
+            return s;
         };
 
         // Totals over the twelve months.
@@ -158,36 +162,59 @@ export function ActivityGrid({ user }: { user: string }) {
             return { label: `${MONTHS[start.getMonth()]} ${start.getFullYear()}`, days };
         });
 
-        return { cols, labels, months, total, best, newRepos };
+        const active = [...byDate.values()].filter((x) => !x.future && !x.out && x.count > 0).length;
+        return { cols, labels, months, total, best, newRepos, byDate, average: active ? total / active : 0 };
     }, [data]);
 
     const day = (c: Slot, delay: number) => (
         <span
             key={c.date}
-            title={
-                c.future || c.out
-                    ? undefined
-                    : c.repo
-                      ? `New repo ${c.repo.name} · ${c.count} contribution${c.count === 1 ? '' : 's'} · ${nice(c.date)}`
-                      : `${c.count || 'No'} contribution${c.count === 1 ? '' : 's'} · ${nice(c.date)}`
-            }
-            className={`activity-cell block transition-transform duration-150 hover:z-10 hover:scale-[1.35] ${seen ? 'is-in' : ''} ${c.out ? 'invisible' : ''}`}
+            data-date={c.out ? undefined : c.date}
+            className={`activity-cell block transition-transform duration-150 hover:z-10 hover:scale-[1.35] ${tip?.date === c.date ? 'z-10 scale-[1.35]' : ''} ${seen ? 'is-in' : ''} ${c.out ? 'invisible' : ''}`}
             style={{ width: size, height: size, '--d': `${delay.toFixed(3)}s` } as CSSProperties}
         >
             <Cell count={c.count} repo={c.repo} future={c.future} size={size} />
         </span>
     );
 
+    // One hover card for the whole grid: it follows the mouse, and a tap shows it on phones.
+    const point = (e: SyntheticEvent) => {
+        const cell = (e.target as HTMLElement).closest<HTMLElement>('[data-date]');
+        const host = box.current;
+        if (!cell || !host) return setTip(null);
+        const r = cell.getBoundingClientRect();
+        const h = host.getBoundingClientRect();
+        const x = Math.min(Math.max(r.left + r.width / 2 - h.left, 104), h.width - 104);
+        // Above the day, unless that would run off the top of the screen.
+        const below = r.top < 110;
+        setTip({ date: cell.dataset.date!, x, y: below ? r.bottom - h.top + 8 : r.top - h.top - 8, below });
+    };
+
+    // On a phone the card stays after a tap; a tap anywhere else puts it away.
+    useEffect(() => {
+        if (!tip) return;
+        const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setTip(null);
+        addEventListener('pointerdown', away);
+        return () => removeEventListener('pointerdown', away);
+    }, [tip]);
+    const shown = tip && grid?.byDate.get(tip.date);
+
     const step = size + GAP;
     return (
-        <div ref={box} className="w-full">
+        <div ref={box} className="relative w-full">
             {!grid || !width ? (
                 <div className="grid h-[240px] place-items-center rounded-[28px] bg-stage text-body-sm text-muted-foreground">
                     {failed ? `Could not load activity for @${user}.` : 'Counting commits…'}
                 </div>
             ) : (
                 <div className="flex flex-col gap-5">
-                    <div role="img" aria-label={`${grid.total.toLocaleString()} contributions by @${user} in the last 12 months`}>
+                    <div
+                        role="img"
+                        aria-label={`${grid.total.toLocaleString()} contributions by @${user} in the last 12 months`}
+                        onPointerOver={point}
+                        onClick={point}
+                        onPointerLeave={(e) => e.pointerType === 'mouse' && setTip(null)}
+                    >
                         {strip ? (
                             <>
                                 <div aria-hidden className="relative mb-2 h-5 font-mono text-caption text-muted-foreground">
@@ -275,6 +302,43 @@ export function ActivityGrid({ user }: { user: string }) {
                                 ))}
                             </ul>
                         </div>
+                    )}
+                </div>
+            )}
+            {shown && grid && (
+                <div
+                    role="tooltip"
+                    className={`pointer-events-none absolute z-20 w-max max-w-[200px] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#121218]/95 px-3.5 py-2.5 text-left text-white shadow-[0_14px_40px_-12px_rgb(0_0_0/0.6)] backdrop-blur-md ${tip.below ? '' : '-translate-y-full'}`}
+                    style={{ left: tip.x, top: tip.y }}
+                >
+                    <p className="font-mono text-[11px] text-white/55">{nice(shown.date)}</p>
+                    {shown.future ? (
+                        <p className="mt-0.5 text-[14px] font-semibold">Still to come</p>
+                    ) : (
+                        <>
+                            <p className="mt-0.5 text-[14px] font-semibold">
+                                {shown.count ? `${shown.count} contribution${shown.count === 1 ? '' : 's'}` : 'No contributions'}
+                            </p>
+                            {shown.count > 0 && grid.average > 0 && (
+                                <p className="mt-0.5 text-[12px] text-white/60">
+                                    {grid.best.date === shown.date
+                                        ? '🏆 Busiest day of the year'
+                                        : shown.count >= grid.average * 1.5
+                                          ? `${(shown.count / grid.average).toFixed(1)}× a usual day`
+                                          : shown.count < grid.average * 0.67
+                                            ? 'A light day'
+                                            : 'About a usual day'}
+                                </p>
+                            )}
+                            {shown.repo && (
+                                <p className="mt-1.5 flex items-center gap-1.5 border-t border-white/10 pt-1.5 text-[12px]">
+                                    <span aria-hidden>{sticker(shown.repo.name)}</span>
+                                    <span className="truncate">
+                                        New repo <span className="font-mono font-semibold">{shown.repo.name}</span>
+                                    </span>
+                                </p>
+                            )}
+                        </>
                     )}
                 </div>
             )}
