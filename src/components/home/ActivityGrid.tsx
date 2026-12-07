@@ -8,11 +8,13 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
  *   1–3         → a filled dot with the count in it, darker for more
  *   4 and up    → the number itself, bolder as it grows
  *   a new repo  → a sticker, picked from the repo's name
- * The grid holds as many weeks as fit, ending this week; days still to come are empty rings.
+ * It covers the last 12 months: one strip of weeks where that fits, else 12 month calendars.
+ * Days still to come are empty rings.
  */
 
 type Day = { date: string; count: number };
 type Repo = { name: string; date: string };
+type Slot = { date: string; count: number; repo?: Repo; future: boolean; out: boolean };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const STICKERS = ['⭐', '🌸', '☀️', '🍄', '🌵', '🐙', '🦀', '🌀', '🍀', '🌼', '🪐', '🐝', '🌺', '⚡', '🦋', '🍉'];
@@ -42,7 +44,7 @@ async function load(user: string, signal: AbortSignal) {
 }
 
 function Cell({ count, repo, future, size }: { count: number; repo?: Repo; future: boolean; size: number }) {
-    const text = { fontSize: Math.round(size * (count >= 10 ? 0.44 : 0.5)) };
+    const text = { fontSize: Math.max(8, Math.round(size * (count >= 10 ? 0.46 : 0.52))) };
     if (future) return <span className="block size-full rounded-full border border-dashed border-border-strong/70" />;
     if (repo) return <span className="grid size-full place-items-center leading-none" style={{ fontSize: Math.round(size * 0.66) }}>{sticker(repo.name)}</span>;
     if (count === 0) return <span className="block size-full rounded-full bg-foreground/[0.07]" />;
@@ -91,10 +93,22 @@ export function ActivityGrid({ user }: { user: string }) {
         return () => (ro.disconnect(), io.disconnect());
     }, []);
 
-    // Cells grow with the room; on a phone they stay big enough to read.
-    const size = width >= 900 ? 26 : width >= 600 ? 24 : 21;
-    const gap = width >= 600 ? 4 : 3;
-    const weeks = Math.max(8, Math.floor((width + gap) / (size + gap)));
+    // The last 12 calendar months, this one included, on every screen and without sideways
+    // scrolling. Where a year of weeks fits in one row with readable days, it is one strip;
+    // where it would not, it is twelve little month calendars, as many across as fit.
+    const GAP = 3;
+    const WEEKS = (() => {
+        const t = new Date();
+        t.setHours(0, 0, 0, 0);
+        const f = new Date(t.getFullYear(), t.getMonth() - 11, 1);
+        f.setDate(f.getDate() - f.getDay());
+        return Math.round((t.getTime() - f.getTime()) / 864e5 / 7 - t.getDay() / 7) + 1;
+    })();
+    const stripSize = Math.min(24, Math.floor((width + GAP) / WEEKS) - GAP);
+    const strip = stripSize >= 15;
+    const across = width >= 900 ? 6 : width >= 600 ? 4 : width >= 420 ? 3 : 2;
+    const size = strip ? stripSize : Math.min(24, Math.floor(((width - (across - 1) * 20) / across - 6 * GAP) / 7));
+    const monthW = 7 * size + 6 * GAP;
 
     const grid = useMemo(() => {
         if (!data) return null;
@@ -103,77 +117,106 @@ export function ActivityGrid({ user }: { user: string }) {
         for (const r of data.repos) if (!repos.has(r.date)) repos.set(r.date, r);
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        const start = new Date(today);
-        start.setDate(start.getDate() - today.getDay() - (weeks - 1) * 7);
-        type Slot = { date: string; count: number; repo?: Repo; future: boolean };
-        const cols: Slot[][] = [];
-        const labels: { col: number; text: string }[] = [];
+        const first = new Date(today.getFullYear(), today.getMonth() - 11, 1);
+        const slot = (d: Date): Slot => {
+            const k = iso(d);
+            const future = d > today;
+            return { date: k, count: future ? 0 : (counts.get(k) ?? 0), repo: future ? undefined : repos.get(k), future, out: d < first };
+        };
+
+        // Totals over the twelve months.
         let total = 0;
         let best = { date: '', count: 0 };
         let newRepos = 0;
-        const d = new Date(start);
-        for (let w = 0; w < weeks; w++) {
+        for (const d = new Date(first); d <= today; d.setDate(d.getDate() + 1)) {
+            const c = slot(d);
+            total += c.count;
+            if (c.count > best.count) best = { date: c.date, count: c.count };
+            if (c.repo) newRepos++;
+        }
+
+        // The strip: weeks from the Sunday on or before the first day, to the end of this week.
+        const cols: Slot[][] = [];
+        const labels: { col: number; text: string }[] = [];
+        const d = new Date(first);
+        d.setDate(d.getDate() - d.getDay());
+        for (let w = 0; d <= today || d.getDay() !== 0; w++) {
             const col: Slot[] = [];
             for (let i = 0; i < 7; i++) {
-                const k = iso(d);
-                const future = d > today;
-                const count = counts.get(k) ?? 0;
-                const repo = future ? undefined : repos.get(k);
-                if (!future) {
-                    total += count;
-                    if (count > best.count) best = { date: k, count };
-                    if (repo) newRepos++;
-                }
-                if (d.getDate() === 1 || (w === 0 && i === 0)) labels.push({ col: w, text: MONTHS[d.getMonth()] });
-                col.push({ date: k, count, repo, future });
+                if (d.getDate() === 1 && d >= first && d <= today) labels.push({ col: w, text: MONTHS[d.getMonth()] });
+                col.push(slot(d));
                 d.setDate(d.getDate() + 1);
             }
             cols.push(col);
         }
-        // Drop a first label crowded by the next month's.
-        if (labels.length > 1 && labels[1].col - labels[0].col < 3) labels.shift();
-        return { cols, labels, total, best, newRepos };
-    }, [data, weeks]);
 
-    const step = size + gap;
+        // The calendars: one per month, its first day under the right weekday.
+        const months = Array.from({ length: 12 }, (_, m) => {
+            const start = new Date(first.getFullYear(), first.getMonth() + m, 1);
+            const days: (Slot | null)[] = Array.from({ length: start.getDay() }, () => null);
+            for (const x = new Date(start); x.getMonth() === start.getMonth(); x.setDate(x.getDate() + 1)) days.push(slot(x));
+            return { label: `${MONTHS[start.getMonth()]} ${start.getFullYear()}`, days };
+        });
+
+        return { cols, labels, months, total, best, newRepos };
+    }, [data]);
+
+    const day = (c: Slot, delay: number) => (
+        <span
+            key={c.date}
+            title={
+                c.future || c.out
+                    ? undefined
+                    : c.repo
+                      ? `New repo ${c.repo.name} · ${c.count} contribution${c.count === 1 ? '' : 's'} · ${nice(c.date)}`
+                      : `${c.count || 'No'} contribution${c.count === 1 ? '' : 's'} · ${nice(c.date)}`
+            }
+            className={`activity-cell block transition-transform duration-150 hover:z-10 hover:scale-[1.35] ${seen ? 'is-in' : ''} ${c.out ? 'invisible' : ''}`}
+            style={{ width: size, height: size, '--d': `${delay.toFixed(3)}s` } as CSSProperties}
+        >
+            <Cell count={c.count} repo={c.repo} future={c.future} size={size} />
+        </span>
+    );
+
+    const step = size + GAP;
     return (
         <div ref={box} className="w-full">
-            {!grid ? (
+            {!grid || !width ? (
                 <div className="grid h-[240px] place-items-center rounded-[28px] bg-stage text-body-sm text-muted-foreground">
                     {failed ? `Could not load activity for @${user}.` : 'Counting commits…'}
                 </div>
             ) : (
                 <div className="flex flex-col gap-5">
-                    <div role="img" aria-label={`${grid.total.toLocaleString()} contributions by @${user} in the last ${weeks} weeks`}>
-                        <div aria-hidden className="relative mb-2 h-5 font-mono text-caption text-muted-foreground">
-                            {grid.labels.map((l) => (
-                                <span key={l.col} className="absolute top-0" style={{ left: l.col * step + 2 }}>
-                                    {l.text}
-                                </span>
-                            ))}
-                        </div>
-                        <div aria-hidden className="flex" style={{ gap }}>
-                            {grid.cols.map((col, w) => (
-                                <div key={w} className="flex flex-col" style={{ gap }}>
-                                    {col.map((c, i) => (
-                                        <span
-                                            key={c.date}
-                                            title={
-                                                c.future
-                                                    ? undefined
-                                                    : c.repo
-                                                      ? `New repo ${c.repo.name} · ${c.count} contribution${c.count === 1 ? '' : 's'} · ${nice(c.date)}`
-                                                      : `${c.count || 'No'} contribution${c.count === 1 ? '' : 's'} · ${nice(c.date)}`
-                                            }
-                                            className={`activity-cell block transition-transform duration-150 hover:z-10 hover:scale-[1.35] ${seen ? 'is-in' : ''}`}
-                                            style={{ width: size, height: size, '--d': `${(w * 0.018 + i * 0.012).toFixed(3)}s` } as CSSProperties}
-                                        >
-                                            <Cell count={c.count} repo={c.repo} future={c.future} size={size} />
+                    <div role="img" aria-label={`${grid.total.toLocaleString()} contributions by @${user} in the last 12 months`}>
+                        {strip ? (
+                            <>
+                                <div aria-hidden className="relative mb-2 h-5 font-mono text-caption text-muted-foreground">
+                                    {grid.labels.map((l) => (
+                                        <span key={l.col} className="absolute top-0" style={{ left: l.col * step }}>
+                                            {l.text}
                                         </span>
                                     ))}
                                 </div>
-                            ))}
-                        </div>
+                                <div aria-hidden className="flex" style={{ gap: GAP }}>
+                                    {grid.cols.map((col, w) => (
+                                        <div key={w} className="flex flex-col" style={{ gap: GAP }}>
+                                            {col.map((c, i) => day(c, w * 0.012 + i * 0.01))}
+                                        </div>
+                                    ))}
+                                </div>
+                            </>
+                        ) : (
+                            <div aria-hidden className="grid justify-between gap-x-5 gap-y-6" style={{ gridTemplateColumns: `repeat(${across}, ${monthW}px)` }}>
+                                {grid.months.map((m, mi) => (
+                                    <div key={m.label} className="flex flex-col gap-2">
+                                        <p className="font-mono text-caption text-muted-foreground">{m.label}</p>
+                                        <div className="grid" style={{ gridTemplateColumns: `repeat(7, ${size}px)`, gap: GAP }}>
+                                            {m.days.map((c, i) => (c ? day(c, (mi % across) * 0.05 + Math.floor(mi / across) * 0.08 + i * 0.006) : <span key={`b${i}`} />))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 font-mono text-caption text-muted-foreground">
                         <p>
