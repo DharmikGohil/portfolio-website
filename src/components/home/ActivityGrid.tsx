@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
  *   4 and up    → the number itself, bolder as it grows
  *   a new repo  → a sticker, picked from the repo's name
  * It covers the last 12 months: one strip of weeks where that fits, else 12 month calendars.
- * Days still to come are empty rings.
+ * Days still to come are empty rings. Below, a legend and a key of which sticker is which repo.
  */
 
 type Day = { date: string; count: number };
@@ -127,12 +127,12 @@ export function ActivityGrid({ user }: { user: string }) {
         // Totals over the twelve months.
         let total = 0;
         let best = { date: '', count: 0 };
-        let newRepos = 0;
+        const newRepos: Repo[] = [];
         for (const d = new Date(first); d <= today; d.setDate(d.getDate() + 1)) {
             const c = slot(d);
             total += c.count;
             if (c.count > best.count) best = { date: c.date, count: c.count };
-            if (c.repo) newRepos++;
+            if (c.repo) newRepos.unshift(c.repo);
         }
 
         // The strip: weeks from the Sunday on or before the first day, to the end of this week.
@@ -226,24 +226,56 @@ export function ActivityGrid({ user }: { user: string }) {
                                     {' '}· busiest day <span className="font-semibold text-foreground">{grid.best.count}</span>
                                 </>
                             )}
-                            {grid.newRepos > 0 && (
+                            {grid.newRepos.length > 0 && (
                                 <>
-                                    {' '}· <span className="font-semibold text-foreground">{grid.newRepos}</span> new repo{grid.newRepos === 1 ? '' : 's'}
+                                    {' '}· <span className="font-semibold text-foreground">{grid.newRepos.length}</span> new repo{grid.newRepos.length === 1 ? '' : 's'}
                                 </>
                             )}
                         </p>
-                        <div aria-hidden className="flex items-center gap-1.5">
-                            <span>Less</span>
-                            {[0, 1, 2, 3, 12].map((n) => (
-                                <span key={n} className="inline-block size-[18px]">
-                                    <Cell count={n} future={false} size={18} />
+                        <ul aria-label="Legend" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <li className="flex items-center gap-1.5">
+                                <span>Less</span>
+                                {[0, 1, 2, 3, 12].map((n) => (
+                                    <span key={n} aria-hidden className="inline-block size-[18px]">
+                                        <Cell count={n} future={false} size={18} />
+                                    </span>
+                                ))}
+                                <span>More</span>
+                            </li>
+                            <li className="flex items-center gap-1.5">
+                                <span aria-hidden className="inline-block size-[18px]">
+                                    <Cell count={0} future size={18} />
                                 </span>
-                            ))}
-                            <span>More</span>
-                            <span className="ml-3 text-[14px] leading-none">☀️</span>
-                            <span>New repo</span>
-                        </div>
+                                <span>Upcoming</span>
+                            </li>
+                            <li className="flex items-center gap-1.5">
+                                <span aria-hidden className="text-[14px] leading-none">⭐</span>
+                                <span>New repo</span>
+                            </li>
+                        </ul>
                     </div>
+                    {grid.newRepos.length > 0 && (
+                        <div className="flex flex-col gap-2.5 border-t border-border pt-4">
+                            <p className="font-mono text-caption text-muted-foreground">Which sticker is which repo</p>
+                            <ul className="flex flex-wrap gap-2">
+                                {grid.newRepos.map((r) => (
+                                    <li key={r.name}>
+                                        <a
+                                            href={`https://github.com/${user}/${r.name}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            title={`Created ${nice(r.date)}`}
+                                            className="flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 font-mono text-caption text-foreground transition-colors hover:border-border-strong hover:bg-muted"
+                                        >
+                                            <span aria-hidden className="text-[14px] leading-none">{sticker(r.name)}</span>
+                                            <span className="max-w-[18ch] truncate">{r.name}</span>
+                                            <span className="hidden text-muted-foreground sm:inline">{new Date(`${r.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                 </div>
             )}
         </div>
