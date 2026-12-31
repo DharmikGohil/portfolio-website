@@ -1,0 +1,147 @@
+---
+title: "I Built a SaaS Leaderboard Where Upvotes Count for Nothing"
+publishedAt: "2026-12-31"
+summary: "Only real payments move you up. Here is how a sale gets proven, and what it still can’t prove."
+subtitle: "Only real payments move you up. Here is how a sale gets proven, and what it still can’t prove."
+image: "/images/blog/i-built-a-saas-leaderboard-where-upvotes-count-for-nothing/hero.png"
+tag: "indie-hacking"
+description: "Why ProofOfSaaS ranks SaaS deals by real payments instead of upvotes, how each sale is checked in the founder's own payment account, and what a payment still can't prove."
+---
+
+![One real payment outweighs a pile of upvotes.](/images/blog/i-built-a-saas-leaderboard-where-upvotes-count-for-nothing/hero.png)
+
+An upvote costs nothing.
+
+You ask your friends. They ask their friends. By evening your product is near the top of a launch site.
+
+Then you open your payment dashboard.
+
+Nothing.
+
+Every launch platform I see works this way. They rank products by upvotes. Founders get traffic, not paying customers.
+
+I wanted to build the opposite.
+
+So I built **[ProofOfSaaS](https://proofofsaas.com)**. Founders post a deal. Buyers pay on the founder’s own checkout. Products rank by those payments and nothing else.
+
+There was a second problem I wanted to fix. Good deals are hard to find.
+
+Founders post their deals on Twitter, and most people never see them.
+
+Now a founder can list the deal in one place, and anyone looking for a great deal can find it there.
+
+## Why Taking a Code Doesn’t Count
+
+A buyer on ProofOfSaaS takes a discount code first and pays later. So it would be easy to rank deals by how many codes people take.
+
+It sounds like a strong signal. It is not.
+
+Taking a code is free. Anything free can be collected from friends.
+
+You would end up with upvotes again, under a different name.
+
+That is why a claimed code never changes a place. Only a payment does.
+
+**An upvote says “this looks nice.” A payment says “I want this enough to pay for it.”**
+
+## How a Sale Gets Proven
+
+Saying “we only count payments” is easy. Proving each one is the actual product.
+
+Here is the basic flow:
+
+1. The founder proves they own the domain by adding one line to its DNS settings.
+2. The founder connects their payment account with a read-only key.
+3. We look up every discount code in that account before the deal opens. Invented codes stop here.
+4. Each buyer gets their own code. It works once.
+5. We look for a payment made with that exact code.
+6. We keep checking for refunds and disputes until the result is final.
+
+![The six checks behind one counted sale.](/images/blog/i-built-a-saas-leaderboard-where-upvotes-count-for-nothing/how-a-sale-is-proven.png)
+
+In simple pseudocode, a sale counts only when all of this is true:
+
+```text
+payment.code      == a code claimed on ProofOfSaaS
+payment.time      >  the moment the code was claimed
+payment.time      <  the moment the round closed
+payment.amount    >= 90% of the first bill (after any refund)
+payment.disputed  == false
+buyer             is not part of the company
+```
+
+No screenshots. No CSV exports. No “trust me, we did 40 sales.”
+
+If we can’t find the payment in the account ourselves, it does not exist.
+
+## Ten Small Sales Can Beat Three Big Ones
+
+The next question was how much one sale should be worth.
+
+If every sale counts the same, the cheapest product wins. If you rank by revenue, the most expensive one wins.
+
+So points depend on the first bill:
+
+- **Under $15:** 1 point
+- **$15 to $49.99:** 2 points
+- **$50 or more:** 3 points
+
+Three is the most one sale can give.
+
+Ten people paying $9 is 10 points. Three people paying $99 is 9 points.
+
+![Ten $9 sales against three $99 sales.](/images/blog/i-built-a-saas-leaderboard-where-upvotes-count-for-nothing/points.png)
+
+The small product wins that one. More people decided to pay for it.
+
+## Read-Only Means Read-Only
+
+Asking a founder for a payment key is a big ask.
+
+So a Stripe key with full access is refused. A Whop key that can change anything is refused.
+
+For the other providers we can’t always confirm what a key is allowed to do. The site says that openly and asks founders to check when they create it.
+
+We look for sales made with our codes. We do not move money, and we never publish a founder’s sales total.
+
+## What It Still Can’t Prove
+
+This part matters more than the features.
+
+- **A friend can still pay.** We can’t see relationships. But every fake sale now costs real money, works once per person per deal, and disappears if it is refunded.
+- **The buyer may not be new.** An existing customer can use a code too.
+- **The product may not be right for you.** We check payments, not quality.
+
+A payment proves that somebody bought it. That is all it proves.
+
+It is still a lot more than a vote.
+
+## Where It Stands Today
+
+No big launch numbers here.
+
+The site has a public [numbers page](https://proofofsaas.com/numbers). On December 31, 2026 it showed 66 visitors.
+
+Deals Round 1 opens on January 9, 2027 at 8:30 AM UTC and closes on January 16.
+
+I can’t show you results yet, because the round hasn’t opened. That is the honest state of the project.
+
+## If You Run a SaaS
+
+Posting a deal is free right now. You need:
+
+- a paid plan with a first bill of $5 or more after the discount
+- at least five single-use codes with a fixed amount off
+- a payment account on Stripe, Dodo Payments, Polar, Paddle, Creem or Whop
+
+You can [post it here](https://proofofsaas.com/brands).
+
+You do not need an audience. You do not need to wake up at midnight and beg for votes.
+
+You need one person who wants your product enough to pay for it.
+
+Then you need the next one.
+
+Thanks for reading :)
+
+I’m on X at [@dharmikgohil_](https://x.com/dharmikgohil_).
