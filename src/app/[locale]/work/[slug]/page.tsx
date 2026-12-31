@@ -5,11 +5,11 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft02Icon, ArrowRight02Icon, ArrowUpRight01Icon, GithubIcon } from '@hugeicons/core-free-icons';
 
 import { GlassBadge } from '@/components/liquid-glass';
-import { baseURL } from '@/app/resources';
+import { baseURL, person, social } from '@/app/resources';
 import { routing } from '@/i18n/routing';
 import { getPosts } from '@/app/utils/utils';
 import { liveWord, sortProjects, splitTitle } from '@/app/utils/format';
-import { jsonLd, breadcrumbSchema, SITE, PERSON_ID } from '@/app/utils/schema';
+import { jsonLd, breadcrumbSchema, personSchema, websiteSchema, SITE, PERSON_ID } from '@/app/utils/schema';
 import { CustomMDX, headingsOf } from '@/components/article/mdx';
 import { ArticleDock } from '@/components/article/ArticleDock';
 import { Toc } from '@/components/article/Toc';
@@ -59,6 +59,8 @@ export default async function Project({ params }: Params) {
 				type="application/ld+json"
 				suppressHydrationWarning
 				dangerouslySetInnerHTML={jsonLd(
+					websiteSchema(person),
+					personSchema(person, social),
 					{
 						'@type': 'SoftwareSourceCode',
 						'@id': `${SITE}/work/${post.slug}#project`,

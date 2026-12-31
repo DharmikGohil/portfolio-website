@@ -7,7 +7,7 @@ tag: "ai-agent"
 description: "Six problems you hit when scraping the web for RAG: JavaScript-rendered pages, noisy HTML, knowledge in images, naive chunking, incremental scale and cost tracking, plus the full pipeline."
 ---
 
-![](https://cdn-images-1.medium.com/max/1024/1*INmKcPVQ1Wk0AKc6ouFMsg.jpeg)
+![Traditional web scraping in three steps compared with a six-step scraping pipeline for RAG](https://cdn-images-1.medium.com/max/1024/1*INmKcPVQ1Wk0AKc6ouFMsg.jpeg "no-caption")
 
 When people start building RAG pipelines, web scraping feels like the easy part.
 
@@ -39,7 +39,7 @@ fetch URL with HTTP GET
 
 the fix:
 
-![](https://cdn-images-1.medium.com/max/1024/1*24xT6X1oEZPApojekwTkGA.png)
+![A plain HTTP GET returns an empty HTML shell, while a headless browser returns the fully rendered page](https://cdn-images-1.medium.com/max/1024/1*24xT6X1oEZPApojekwTkGA.png "no-caption")
 
 Use a headless browser to render the page before extracting anything. Tools that handle this well:
 
@@ -61,7 +61,7 @@ Every piece of noise that survives into your chunks pollutes retrieval later. A 
 
 the fix:
 
-![](https://cdn-images-1.medium.com/max/1024/1*laIPpkS1D6uM2G6_LJHbYg.png)
+![A raw webpage that is mostly navigation, ads and footer, turned into clean markdown by Readability](https://cdn-images-1.medium.com/max/1024/1*laIPpkS1D6uM2G6_LJHbYg.png "no-caption")
 
 Run the rendered HTML through a content extractor before doing anything else. Mozilla’s Readability algorithm (the same thing that powers Firefox Reader Mode) identifies the main content body and strips everything else. Crawl4AI applies this automatically.
 
@@ -83,7 +83,7 @@ When a user asks about a concept that was only explained in a diagram, the RAG s
 
 the fix:
 
-![](https://cdn-images-1.medium.com/max/1024/1*QAUw4EPSjQkpAR-cqzQABQ.png)
+![Flowchart: decorative images are removed, the rest go to a vision model and are replaced with text descriptions](https://cdn-images-1.medium.com/max/1024/1*QAUw4EPSjQkpAR-cqzQABQ.png "no-caption")
 
 Run an image analysis step after scraping before chunking.
 
@@ -113,7 +113,7 @@ The result: every embedding represents a fragment of an idea instead of a comple
 
 the fix:
 
-![](https://cdn-images-1.medium.com/max/1024/1*3MDfndNxRwGyEKSSULo2vw.png)
+![Naive chunking splits every N characters and breaks ideas apart; semantic chunking keeps complete ideas together](https://cdn-images-1.medium.com/max/1024/1*3MDfndNxRwGyEKSSULo2vw.png "no-caption")
 
 Send your markdown to an LLM for semantic chunking instead of splitting by character count.
 
@@ -154,7 +154,7 @@ Manually listing URLs does not scale. Blindly re-scraping everything on every ru
 
 the fix:
 
-![](https://cdn-images-1.medium.com/max/1024/1*FVMOSOBHsJQL5Q-iIp236g.png)
+![Flowchart of incremental ingestion: read sitemap.xml, skip URLs that already exist and scrape only new ones](https://cdn-images-1.medium.com/max/1024/1*FVMOSOBHsJQL5Q-iIp236g.png "no-caption")
 
 Every documentation site has a sitemap.xml at /sitemap.xml. It is a machine-readable index of every URL on the site. Parse it, extract all URLs, run each through your pipeline.
 
@@ -182,7 +182,7 @@ At small scale this is invisible. At 500 pages it becomes real money. At 5000 pa
 
 the fix:
 
-![](https://cdn-images-1.medium.com/max/1024/1*IJwUODfHTwPa0ezL30Kx3w.png)
+![Tokens and cost recorded for image analysis, chunking and question generation, then totalled per document](https://cdn-images-1.medium.com/max/1024/1*IJwUODfHTwPa0ezL30Kx3w.png "no-caption")
 
 Track tokens and cost at every LLM step in the pipeline. Store it alongside the document record.
 

@@ -1,9 +1,9 @@
 import { setRequestLocale } from 'next-intl/server';
 
-import { baseURL, work } from '@/app/resources';
+import { baseURL, person, social, work } from '@/app/resources';
 import { getPosts } from '@/app/utils/utils';
 import { sortProjects } from '@/app/utils/format';
-import { jsonLd, breadcrumbSchema, SITE, PERSON_ID } from '@/app/utils/schema';
+import { jsonLd, breadcrumbSchema, personSchema, websiteSchema, SITE, PERSON_ID } from '@/app/utils/schema';
 import { FrameSection, column, at } from '@/components/site/chrome';
 import { ProjectGrid } from '@/components/home/ProjectGrid';
 
@@ -32,6 +32,8 @@ export default async function Work({ params }: { params: Promise<{ locale: strin
 				type="application/ld+json"
 				suppressHydrationWarning
 				dangerouslySetInnerHTML={jsonLd(
+					websiteSchema(person),
+					personSchema(person, social),
 					{
 						'@type': 'CollectionPage',
 						name: work.title,

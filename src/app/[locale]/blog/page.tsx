@@ -4,10 +4,10 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight02Icon } from '@hugeicons/core-free-icons';
 
 import { GlassBadge } from '@/components/liquid-glass';
-import { baseURL, blog } from '@/app/resources';
+import { baseURL, blog, person, social } from '@/app/resources';
 import { getPosts } from '@/app/utils/utils';
 import { coverOf, formatShort, prettyTag, readingTime, sortPosts } from '@/app/utils/format';
-import { jsonLd, breadcrumbSchema, SITE, PERSON_ID } from '@/app/utils/schema';
+import { jsonLd, breadcrumbSchema, personSchema, websiteSchema, SITE, PERSON_ID } from '@/app/utils/schema';
 import { FrameSection, column, at } from '@/components/site/chrome';
 import { PostRows } from '@/components/home/PostRows';
 import { PostFilter } from '@/components/home/PostFilter';
@@ -20,7 +20,7 @@ export async function generateMetadata() {
 	return {
 		title,
 		description,
-		alternates: { canonical: `https://${baseURL}/blog` },
+		alternates: { canonical: `https://${baseURL}/blog`, types: { 'application/rss+xml': `https://${baseURL}/feed.xml` } },
 		openGraph: { title, description, type: 'website', url: `https://${baseURL}/blog`, images: [{ url: ogImage, alt: title }] },
 		twitter: { card: 'summary_large_image', title, description, images: [ogImage] },
 	};
@@ -44,6 +44,8 @@ export default async function Blog({ params }: { params: Promise<{ locale: strin
 				type="application/ld+json"
 				suppressHydrationWarning
 				dangerouslySetInnerHTML={jsonLd(
+					websiteSchema(person),
+					personSchema(person, social),
 					{
 						'@type': 'Blog',
 						name: blog.title,

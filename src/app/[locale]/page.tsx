@@ -31,7 +31,7 @@ export async function generateMetadata() {
 	return {
 		title: { absolute: title },
 		description,
-		alternates: { canonical: `https://${baseURL}` },
+		alternates: { canonical: `https://${baseURL}`, types: { 'application/rss+xml': `https://${baseURL}/feed.xml` } },
 		openGraph: { title, description, type: 'profile', firstName: 'Dharmik', lastName: 'Gohil', url: `https://${baseURL}`, images: [{ url: ogImage, alt: title }] },
 		twitter: { card: 'summary_large_image', title, description, images: [ogImage] },
 	};

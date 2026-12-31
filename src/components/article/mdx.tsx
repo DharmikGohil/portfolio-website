@@ -56,13 +56,14 @@ function A({ href = '', children, ...props }: React.AnchorHTMLAttributes<HTMLAnc
     );
 }
 
-function Img({ src, alt }: { src?: string; alt?: string }) {
+/** Alt text doubles as the caption, unless the image's title is "no-caption". */
+function Img({ src, alt, title }: { src?: string; alt?: string; title?: string }) {
     if (!src) return null;
     // Natural aspect ratio so diagrams are never cropped.
     return (
         <figure>
             <img src={src} alt={alt || ''} loading="lazy" decoding="async" />
-            {alt && <figcaption>{alt}</figcaption>}
+            {alt && title !== 'no-caption' && <figcaption>{alt}</figcaption>}
         </figure>
     );
 }

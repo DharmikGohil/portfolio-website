@@ -51,7 +51,7 @@ export function formatShort(date: string) {
 
 /** First image in a post's markdown, used as its cover. */
 export function coverOf(content: string) {
-    const m = content.match(/!\[[^\]]*\]\(([^)\s]+)\)/);
+    const m = content.match(/!\[[^\]]*\]\(([^)\s]+)[^)]*\)/);
     return m ? m[1] : '';
 }
 

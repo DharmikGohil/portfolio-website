@@ -3,9 +3,9 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 
 import { GlassCard } from '@/components/liquid-glass';
-import { baseURL } from '@/app/resources';
+import { baseURL, person, social } from '@/app/resources';
 import { resources, resourceCategories } from '@/app/resources/helpful';
-import { jsonLd, breadcrumbSchema, SITE, PERSON_ID } from '@/app/utils/schema';
+import { jsonLd, breadcrumbSchema, personSchema, websiteSchema, SITE, PERSON_ID } from '@/app/utils/schema';
 import { FrameSection, column, at } from '@/components/site/chrome';
 import { ResourceLibrary } from '@/components/home/ResourceLibrary';
 
@@ -39,6 +39,8 @@ export default async function HelpfulStuffPage({ params }: { params: Promise<{ l
 				type="application/ld+json"
 				suppressHydrationWarning
 				dangerouslySetInnerHTML={jsonLd(
+					websiteSchema(person),
+					personSchema(person, social),
 					{
 						'@type': 'CollectionPage',
 						name: title,

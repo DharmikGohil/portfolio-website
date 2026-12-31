@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Params) {
 	return {
 		title,
 		description,
-		alternates: { canonical: `https://${baseURL}/blog/${post.slug}` },
+		alternates: { canonical: `https://${baseURL}/blog/${post.slug}`, types: { 'application/rss+xml': `https://${baseURL}/feed.xml` } },
 		openGraph: {
 			title,
 			description,

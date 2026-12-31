@@ -6,7 +6,8 @@ export default function robots() {
             {
                 userAgent: '*',
                 allow: '/',
-                disallow: ['/api/', '/_next/'],
+                // Crawlers need /_next/ (CSS, JS, images) to see the pages as people do.
+                disallow: ['/api/'],
             },
         ],
         sitemap: `https://${baseURL}/sitemap.xml`,
