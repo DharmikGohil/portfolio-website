@@ -18,7 +18,7 @@ export function personSchema(person: PersonLike, social: Social) {
         image: `${SITE}${person.avatar}`,
         jobTitle: 'AI Product Engineer',
         description:
-            'AI Product Engineer who builds agentic AI systems for production: agentic RAG, multi-agent workflows and LLM evaluation.',
+            "AI product engineer at Avesta Labs in Ahmedabad, India, who builds AI agents and tools that answer questions from a company's own documents.",
         email: 'mailto:mail@dharmikgohil.com',
         worksFor: { '@type': 'Organization', name: 'Avesta Labs', url: 'https://avestalabs.ai' },
         alumniOf: {

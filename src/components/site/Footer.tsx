@@ -21,7 +21,7 @@ export function Footer() {
                         <Wordmark className="text-[1.5rem]" />
                     </Link>
                     <p className="max-w-[34ch] text-ui leading-relaxed text-muted-foreground">
-                        AI Product Engineer in {person.location.split(',')[0]}. Agentic RAG, multi-agent workflows and the evals that prove they work.
+                        AI product engineer in {person.location.split(',')[0]}. I build AI agents and tools that answer questions from a company&apos;s own documents.
                     </p>
                     {/* Something for the toolbar's clear glass to bend: a strip of colour under it. */}
                     <div className="relative isolate -ml-1 flex items-center rounded-full p-1">

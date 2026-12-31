@@ -1,6 +1,6 @@
 # Dharmik Gohil, portfolio
 
-Personal site of Dharmik Gohil, AI Product Engineer. Agentic RAG, multi-agent workflows and the evals that prove they work.
+Personal site of Dharmik Gohil, AI product engineer.
 
 The whole interface is built on **[Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)**: WebGL2 glass that refracts what sits behind it, with a CSS fallback where WebGL2 is missing.
 

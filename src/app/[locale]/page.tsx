@@ -86,7 +86,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
 			<EntranceDone />
 
-			{/* ── Hero: one promise, then the glass ── */}
+			{/* ── Hero: who I am, then the glass ── */}
 			<section className="relative overflow-hidden" aria-labelledby="hero-title">
 				<div className={`${column}`}>
 					<div className="relative isolate flex flex-col items-center px-4 pt-32 pb-16 text-center sm:px-6 sm:pt-36 md:pt-40 md:pb-20">
@@ -97,7 +97,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 								<span className="relative size-2 rounded-full bg-live" />
 							</span>
 							<span>
-								<span className="font-medium text-foreground">{person.name}</span> · AI Product Engineer at{' '}
+								AI Product Engineer at{' '}
 								<a href="https://avestalabs.ai" target="_blank" rel="noreferrer" className="text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground">
 									Avesta Labs
 								</a>
@@ -105,11 +105,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 						</p>
 						<h1 id="hero-title" className="mt-8 max-w-[15ch] text-[44px] leading-[0.98] font-semibold tracking-[-0.045em] text-balance text-foreground sm:text-[clamp(56px,7.4vw,104px)]">
 							<span className="enter -m-6 block p-6" style={at(0.4)}>
-								Agentic AI that holds up <span className="text-muted-foreground">in production.</span>
+								Hi, I&apos;m {person.name}.
 							</span>
 						</h1>
 						<p className="enter mt-6 max-w-[46ch] text-lead text-balance text-muted-foreground sm:text-[19px] sm:leading-relaxed" style={at(0.6, '12px')}>
-							{home.headline} Agentic RAG, multi-agent workflows and evaluation, from {person.location.split(',')[0]}.
+							{home.headline} I also build my own products, like{' '}
+							<a href="https://proofofsaas.com" target="_blank" rel="noreferrer" className="text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground">
+								ProofOfSaaS
+							</a>
+							.
 						</p>
 						<div className="relative isolate mt-12 flex w-full flex-col items-center gap-10">
 							<GlassGrid cols={17} rows={6} className="enter-fade" />
@@ -137,18 +141,20 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 			<FrameSection id="summary" inner="px-6 py-24 sm:px-10 md:py-32" labelledBy="summary-title">
 				<div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
 					<Reveal className="flex flex-col gap-6">
-						<SectionHead index="01 · Summary" id="summary-title" title={<>Engineering mindset for how it&apos;s built. Product mindset for why.</>} />
+						<SectionHead index="01 · About" id="summary-title" title="A bit about me" />
 						<p className="text-body leading-relaxed text-pretty text-muted-foreground">
-							My work spans agentic RAG, multi-agent workflows and evaluation: turning scattered company knowledge into answers AI agents can act on and trace back to the source. Most recently I
-							co-built{' '}
+							I joined Avesta as an intern in July 2024, and today I&apos;m an AI product engineer at Avesta Labs. I helped build{' '}
 							<a className="text-foreground underline decoration-brand/60 underline-offset-4 hover:decoration-brand" href="https://www.ingestiq.ai" target="_blank" rel="noreferrer">
-								IngestIQ.ai
+								IngestIQ
 							</a>
-							, a platform that turns unstructured data into AI-ready knowledge through intelligent parsing, semantic chunking, embeddings, hybrid search and MCP-powered retrieval.
+							, a platform that takes a company&apos;s files and makes them searchable for AI tools. I work on two things: helping AI find the right information, and testing whether its answers are correct.
 						</p>
 						<p className="text-body leading-relaxed text-pretty text-muted-foreground">
-							Systems should stay scalable, observable and maintainable, from distributed ingestion pipelines to retrieval and evaluation frameworks. What ships should be accurate, measurable and
-							worth paying for. Outside work I&apos;m usually trying new foundation models, reading ML papers, reverse engineering developer tools and building side projects.
+							I studied computer engineering at Vishwakarma Government Engineering College and graduated in 2024. Outside work I build side projects, including{' '}
+							<a className="text-foreground underline decoration-brand/60 underline-offset-4 hover:decoration-brand" href="https://proofofsaas.com" target="_blank" rel="noreferrer">
+								ProofOfSaaS
+							</a>
+							, a site that ranks SaaS deals by real payments instead of upvotes. I also write about what I learn.
 						</p>
 					</Reveal>
 					<Reveal delay={0.1}>

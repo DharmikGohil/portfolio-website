@@ -53,8 +53,8 @@ const social = [
 const home = {
     label: 'Home',
     title: `${person.name} | AI Product Engineer`,
-    description: `Dharmik Gohil, AI Product Engineer at Avesta Labs. I build agentic AI systems businesses can rely on in production: agentic RAG, multi-agent workflows and evaluation. Co-built IngestIQ.ai.`,
-    headline: 'I build agentic AI systems that businesses can rely on in production, and the evals that prove it.',
+    description: `I'm Dharmik Gohil, an AI product engineer at Avesta Labs in Ahmedabad, India. I build AI agents and tools that answer questions from a company's own documents.`,
+    headline: `I'm an AI product engineer at Avesta Labs in Ahmedabad, India. I build AI agents and tools that answer questions from a company's own documents.`,
 }
 
 const about = {
