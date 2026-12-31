@@ -10,7 +10,7 @@ import { jsonLd, personSchema, websiteSchema, SITE, PERSON_ID, WEBSITE_ID } from
 import { FrameSection, GlassGrid, SectionHead, at, column } from '@/components/site/chrome';
 import { Reveal } from '@/components/site/Reveal';
 import { Socials } from '@/components/site/Socials';
-import { HeroSlide } from '@/components/home/HeroSlide';
+import { EntranceDone } from '@/components/home/EntranceDone';
 import { NowWidgets } from '@/components/home/NowWidgets';
 import { Principles } from '@/components/home/Principles';
 import { Experience, type Company } from '@/components/home/Experience';
@@ -84,6 +84,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 				})}
 			/>
 
+			<EntranceDone />
+
 			{/* ── Hero: one promise, then the glass ── */}
 			<section className="relative overflow-hidden" aria-labelledby="hero-title">
 				<div className={`${column}`}>
@@ -110,11 +112,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 							{home.headline} Agentic RAG, multi-agent workflows and evaluation, from {person.location.split(',')[0]}.
 						</p>
 						<div className="relative isolate mt-12 flex w-full flex-col items-center gap-10">
-							<GlassGrid cols={17} rows={8} className="enter-fade" />
-							<div className="enter flex w-full justify-center" style={at(0.75, '12px')}>
-								<HeroSlide />
-							</div>
-							<div className="enter flex flex-wrap items-center justify-center gap-3" style={at(0.9, '12px')}>
+							<GlassGrid cols={17} rows={6} className="enter-fade" />
+							<div className="enter flex flex-wrap items-center justify-center gap-3" style={at(0.75, '12px')}>
 								<GlassLink href="/#contact" size="lg" tint={0.3} icon={<HugeiconsIcon icon={ArrowRight02Icon} />}>Get in touch</GlassLink>
 								<Socials size="lg" material="clear" />
 							</div>
@@ -130,8 +129,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 				</h2>
 				<NowWidgets
 					months={monthsIn(about.work.experiences[0].timeframe)}
-					projectCount={projects.length}
-					postCount={posts.length}
 					latest={latest ? { title: latest.metadata.title, href: `/blog/${latest.slug}`, minutes: readingTime(latest.content), date: formatShort(latest.metadata.publishedAt) } : undefined}
 				/>
 			</FrameSection>

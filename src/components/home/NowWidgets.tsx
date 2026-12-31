@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowUpRight01Icon, BookOpen01Icon, Location01Icon, SparklesIcon } from '@hugeicons/core-free-icons';
+import { ArrowUpRight01Icon, BookOpen01Icon, Location01Icon } from '@hugeicons/core-free-icons';
 
 import { GlassCard } from '@/components/liquid-glass';
 
@@ -27,14 +27,14 @@ function useClock(timeZone: string) {
  * "Now", as a home screen of widgets over a still wallpaper: hard-edged colour that the cards'
  * rims bend. Nothing moves behind them, so they need no `live`.
  */
-export function NowWidgets({ latest, projectCount, postCount, months }: { latest?: Latest; projectCount: number; postCount: number; months: number }) {
+export function NowWidgets({ latest, months }: { latest?: Latest; months: number }) {
     const { time, day, hour } = useClock('Asia/Kolkata');
     const awake = hour >= 8 && hour < 23;
     return (
         <div className="wallpaper relative overflow-hidden rounded-[32px] px-3 py-10 sm:px-8 sm:py-16">
             <div className="relative mx-auto grid max-w-[880px] grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {/* Where and when. */}
-                <GlassCard role="group" aria-label="Local time" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:aspect-square lg:min-h-0">
+                <GlassCard role="group" aria-label="Local time" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-2">
                     <p className="flex items-center gap-1.5 text-[13px] font-semibold">
                         Ahmedabad
                         <HugeiconsIcon icon={Location01Icon} className="size-3.5" />
@@ -49,7 +49,7 @@ export function NowWidgets({ latest, projectCount, postCount, months }: { latest
                 </GlassCard>
 
                 {/* The job. */}
-                <GlassCard role="group" aria-label="Current role" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:aspect-square lg:min-h-0">
+                <GlassCard role="group" aria-label="Current role" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-2">
                     <span className="flex items-center gap-2">
                         <img src="/images/logos/avestalabs.png" alt="" width={28} height={28} className="size-7 rounded-lg bg-white object-contain p-0.5" />
                         <span className="text-[11px] font-semibold tracking-wide uppercase opacity-60">Now</span>
@@ -58,39 +58,6 @@ export function NowWidgets({ latest, projectCount, postCount, months }: { latest
                         <p className="text-[17px] leading-tight font-semibold tracking-[-0.02em] sm:text-[19px]">AI Product Engineer</p>
                         <p className="mt-1 text-[13px] font-medium opacity-60">Avesta Labs · {months} months in</p>
                     </div>
-                </GlassCard>
-
-                {/* The numbers. */}
-                <GlassCard role="group" aria-label="In numbers" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:aspect-square lg:min-h-0">
-                    <span aria-hidden className="grid size-12 place-items-center rounded-full bg-[#8b5cf6] text-white sm:size-14">
-                        <HugeiconsIcon icon={SparklesIcon} className="size-5 sm:size-6" />
-                    </span>
-                    <div>
-                        <p className="text-[24px] leading-none font-semibold tracking-[-0.03em] tabular-nums sm:text-[30px]">
-                            40<span className="opacity-50">+</span>
-                        </p>
-                        <p className="mt-1 text-[11px] leading-snug font-semibold opacity-70">manual test cycles replaced by one eval loop</p>
-                    </div>
-                </GlassCard>
-
-                {/* Open source. */}
-                <GlassCard role="group" aria-label="Open source" className="flex min-h-[164px] flex-col justify-between gap-4 p-4 sm:p-5 lg:aspect-square lg:min-h-0">
-                    <p className="text-[11px] font-semibold tracking-wide uppercase opacity-60">In public</p>
-                    <ul className="flex flex-col gap-2.5">
-                        {[
-                            { n: projectCount, l: 'open-source projects', c: '#30d158' },
-                            { n: postCount, l: 'technical write-ups', c: '#0a84ff' },
-                            { n: '300+', l: 'LeetCode problems', c: '#ff9f0a' },
-                        ].map((s) => (
-                            <li key={s.l} className="flex items-center gap-2.5">
-                                <span className="h-7 w-1 shrink-0 rounded-full" style={{ background: s.c }} />
-                                <span className="leading-tight">
-                                    <span className="block text-[17px] font-semibold tabular-nums">{s.n}</span>
-                                    <span className="block text-[11px] font-medium opacity-60">{s.l}</span>
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
                 </GlassCard>
 
                 {/* Building. */}
